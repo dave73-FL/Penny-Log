@@ -1,0 +1,1070 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Diabetes Log</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: one working column on a phone (date bar, alerts, Morning, Evening, whole-day, 14-day chart, weight);
+   Morning and Evening sit side by side on wide screens. The paper log's rows become tap targets. */
+:root {
+  --bg: #f1f5f4;
+  --surface: #ffffff;
+  --sunk: #e8eeed;
+  --ink: #14292a;
+  --muted: #536667;
+  --line: #d3dcdb;
+  --accent: #0d6b6e;
+  --accent-ink: #ffffff;
+  --accent-soft: #dcefee;
+  --good: #0aac23;
+  --warn: #fbb315;
+  --crit: #dc3c3d;
+  --warn-soft: #fff3d2;
+  --crit-soft: #fde6e6;
+  --note-soft: #e6eef6;
+  --seq-1: #b6d5f8;
+  --seq-2: #84b9f3;
+  --seq-3: #338ced;
+  --seq-4: #1b64be;
+  --seq-5: #0e3d7e;
+  --seq-ink-light: #0b0b0b;
+  --seq-ink-dark: #ffffff;
+  --font-display: "Bricolage Grotesque", "Inter", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --radius: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1615; --surface: #162120; --sunk: #1d2b2a; --ink: #e6efee; --muted: #9bb0af; --line: #2b3b3a;
+    --accent: #55c5c1; --accent-ink: #06201f; --accent-soft: #1c3534;
+    --good: #0aac23; --warn: #fbb315; --crit: #f06a6b;
+    --warn-soft: #3a2f10; --crit-soft: #401c1d; --note-soft: #1b2a3a;
+    --seq-1: #b6d5f8; --seq-2: #84b9f3; --seq-3: #338ced; --seq-4: #1b64be; --seq-5: #1757ac;
+    --seq-ink-light: #0b0b0b; --seq-ink-dark: #ffffff;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1615; --surface: #162120; --sunk: #1d2b2a; --ink: #e6efee; --muted: #9bb0af; --line: #2b3b3a;
+  --accent: #55c5c1; --accent-ink: #06201f; --accent-soft: #1c3534;
+  --good: #0aac23; --warn: #fbb315; --crit: #f06a6b;
+  --warn-soft: #3a2f10; --crit-soft: #401c1d; --note-soft: #1b2a3a;
+  --seq-1: #b6d5f8; --seq-2: #84b9f3; --seq-3: #338ced; --seq-4: #1b64be; --seq-5: #1757ac;
+  --seq-ink-light: #0b0b0b; --seq-ink-dark: #ffffff;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.45; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.wrap { max-width: 1040px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 56px; display: flex; flex-direction: column; gap: 16px; }
+h1, h2 { font-family: var(--font-display); text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+h1 { font-size: 1.45rem; font-weight: 700; }
+h2 { font-size: 1.2rem; font-weight: 600; }
+h3 { font-size: 0.74rem; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); margin: 0; }
+p { margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Top bar */
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding-block: 14px 10px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; }
+.top-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.status { font-size: 0.82rem; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; }
+.status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex: none; }
+.status[data-kind="saved"]::before { background: var(--good); }
+.status[data-kind="busy"]::before { background: var(--warn); }
+.status[data-kind="error"]::before { background: var(--crit); }
+.status button { margin-left: 4px; }
+.datebar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.datebar .day-name { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; flex: 1 1 180px; min-width: 0; }
+.datebar input[type="date"] { min-height: 40px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); }
+.icon-btn { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; font-size: 1.1rem; line-height: 1; }
+.btn { min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; font-weight: 500; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+.btn.ghost { background: transparent; }
+.btn.small { min-height: 32px; padding: 0 10px; font-size: 0.85rem; }
+.btn:disabled, .icon-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Alerts */
+.alerts { display: flex; flex-direction: column; gap: 8px; }
+.alert { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--note-soft); }
+.alert .tag { flex: none; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; background: var(--ink); color: var(--bg); margin-top: 1px; }
+.alert.crit { background: var(--crit-soft); border-color: var(--crit); }
+.alert.crit .tag { background: var(--crit); color: #ffffff; }
+.alert.warn { background: var(--warn-soft); border-color: var(--warn); }
+.alert.warn .tag { background: var(--warn); color: #0b0b0b; }
+
+/* Cards */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.plan { flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; background: var(--accent-soft); border-color: transparent; }
+.plan-text { font-weight: 500; min-width: 0; }
+.plan-text strong { font-family: var(--font-display); font-size: 1.1rem; }
+.plan-form { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; width: 100%; }
+fieldset.lock { border: 0; padding: 0; margin: 0; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.periods { display: grid; grid-template-columns: 1fr; gap: 16px; }
+@media (min-width: 860px) { .periods { grid-template-columns: 1fr 1fr; align-items: start; } }
+.card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.card-head .hint { color: var(--muted); font-size: 0.85rem; }
+.group { display: flex; flex-direction: column; gap: 10px; padding-top: 14px; border-top: 1px solid var(--line); }
+.group:first-of-type { border-top: 0; padding-top: 0; }
+.fields { display: flex; flex-wrap: wrap; gap: 12px; }
+.field { display: flex; flex-direction: column; gap: 4px; flex: 1 1 130px; min-width: 0; }
+.field.narrow { flex: 0 1 96px; }
+.field.time { flex: 1 1 180px; }
+.field.amount { flex: 1 1 110px; }
+.field label, fieldset.seg legend { font-size: 0.82rem; color: var(--muted); font-weight: 500; padding: 0; }
+.field input, .field select, textarea { min-height: 42px; width: 100%; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); }
+textarea { min-height: 84px; resize: vertical; }
+.with-btn { display: flex; gap: 6px; }
+.with-btn input { flex: 1 1 auto; min-width: 0; }
+.with-btn .btn { flex: none; }
+fieldset.seg { border: 0; padding: 0; margin: 0; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.seg-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.pill { position: relative; display: inline-flex; }
+.pill input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.pill span { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; min-width: 48px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); font-weight: 500; font-variant-numeric: tabular-nums; }
+.pill input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.pill input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pill input:disabled + span { opacity: 0.55; }
+.check { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; font-weight: 500; }
+.check input { width: 20px; height: 20px; accent-color: var(--accent); }
+.checks { display: flex; flex-wrap: wrap; gap: 6px 20px; }
+
+/* History */
+.scroll { overflow-x: auto; margin-inline: -4px; padding-inline: 4px; }
+table.hist { border-collapse: separate; border-spacing: 3px; font-variant-numeric: tabular-nums; font-size: 0.8rem; }
+table.hist th, table.hist td { text-align: center; padding: 0; }
+table.hist thead th { font-weight: 500; color: var(--muted); }
+table.hist thead button { all: unset; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 10px; line-height: 1.15; }
+table.hist thead button b { color: var(--ink); font-size: 0.92rem; }
+table.hist thead button:hover { background: var(--sunk); }
+table.hist thead button:focus-visible { outline: 2px solid var(--accent); }
+table.hist thead th.is-today button b::after { content: ""; display: block; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); margin: 1px auto 0; }
+table.hist thead th.is-sel button { background: var(--accent-soft); }
+table.hist tbody th { text-align: left; font-weight: 500; color: var(--muted); white-space: nowrap; padding-right: 10px; position: sticky; left: 0; background: var(--surface); z-index: 1; }
+table.hist td { width: 44px; height: 30px; border-radius: 7px; background: var(--sunk); color: var(--ink); font-weight: 500; }
+table.hist td.empty { background: transparent; box-shadow: inset 0 0 0 1px var(--line); }
+table.hist td.g-neg { background: transparent; box-shadow: inset 0 0 0 2px var(--warn); }
+table.hist td.g-trace { background: var(--seq-1); color: var(--seq-ink-light); }
+table.hist td.g-1 { background: var(--seq-2); color: var(--seq-ink-light); }
+table.hist td.g-2 { background: var(--seq-3); color: var(--seq-ink-dark); }
+table.hist td.g-3 { background: var(--seq-4); color: var(--seq-ink-dark); }
+table.hist td.g-4 { background: var(--seq-5); color: var(--seq-ink-dark); }
+table.hist td.bad { background: var(--crit); color: #ffffff; font-weight: 600; }
+table.hist td.flag { box-shadow: inset 0 0 0 2px var(--warn); background: var(--warn-soft); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; color: var(--muted); font-size: 0.8rem; }
+.legend .sw { display: inline-flex; align-items: center; gap: 5px; }
+.legend .sw i { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
+
+/* Weight */
+.weights { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.weights li { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.weights li:first-child { border-top: 0; }
+.weights .w-date { flex: 1 1 auto; min-width: 0; }
+.weights .w-lb { font-weight: 600; white-space: nowrap; }
+.weights .w-delta { color: var(--muted); min-width: 56px; text-align: right; white-space: nowrap; }
+.empty-note { color: var(--muted); }
+
+details.card { gap: 0; }
+details summary { cursor: pointer; font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; }
+details[open] summary { margin-bottom: 12px; }
+details ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+.vet-line { margin-top: 12px; font-weight: 500; user-select: all; }
+.foot { color: var(--muted); font-size: 0.82rem; }
+@media (prefers-reduced-motion: no-preference) { .pill span, .btn { transition: background-color 120ms, border-color 120ms; } }
+/* Standalone additions: base reset, passcode screen, backup tools */
+:root { padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+.gate { min-height: 70vh; display: flex; align-items: flex-start; justify-content: center; padding-block: 40px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.gate-card { width: 100%; max-width: 460px; }
+.gate-card h1 { font-size: 1.6rem; }
+.stack { display: flex; flex-direction: column; gap: 12px; }
+.muted { color: var(--muted); }
+.gate-msg { min-height: 1.4em; font-weight: 500; }
+.gate-msg[data-kind="error"] { color: var(--crit); }
+.gate-msg[data-kind="ok"] { color: var(--accent); }
+.gate details { border-top: 1px solid var(--line); padding-top: 14px; }
+.gate details summary { font-size: 1rem; }
+.gate ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+textarea.code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.8rem; min-height: 190px; white-space: pre; overflow: auto; }
+.tools { display: flex; flex-direction: column; gap: 14px; }
+.tool { display: flex; flex-direction: column; gap: 6px; padding-top: 14px; border-top: 1px solid var(--line); }
+.tool:first-child { border-top: 0; padding-top: 0; }
+.tool .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.plan-form .field.wide { flex: 1 1 200px; }
+.stack > .field { flex: 0 0 auto; }
+textarea.code { word-break: break-all; }
+#config-text, #config-again { white-space: pre-wrap; min-height: 150px; }
+</style>
+</head>
+<body>
+<main class="gate" id="gate">
+  <div class="card gate-card">
+    <h1>Diabetes Log</h1>
+    <div class="alert warn" id="gate-config" hidden><span class="tag">Setup</span><p>This page is not connected to its storage yet. Fill in First-time setup below.</p></div>
+    <form class="stack" id="unlock-form">
+      <p class="muted">Enter the household passcode to open the log.</p>
+      <div class="field"><label for="pass">Passcode</label>
+        <div class="with-btn"><input type="password" id="pass" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" required><button type="button" class="btn small" id="pass-show">Show</button></div></div>
+      <label class="check"><input type="checkbox" id="remember" checked>Remember on this device</label>
+      <button type="submit" class="btn primary" id="unlock-btn">Open the log</button>
+      <p class="gate-msg" id="gate-msg" role="alert"></p>
+    </form>
+    <details id="setup">
+      <summary>First-time setup</summary>
+      <div class="stack">
+        <p class="muted">Do this once, on one device, after you have made the private storage repository and its access key on GitHub. It locks the key with your passcode.</p>
+        <form class="stack" id="setup-form" novalidate>
+          <div class="field"><label for="setup-repo">Storage repository (your GitHub username, a slash, its name)</label><input type="text" id="setup-repo" placeholder="your-name/log-data" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" required></div>
+          <div class="field"><label for="setup-token">Access key from GitHub (starts with github_pat_)</label><input type="password" id="setup-token" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" required></div>
+          <div class="field"><label for="new-pass">Choose a passcode (at least 8 characters)</label><input type="text" id="new-pass" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" minlength="8" required></div>
+          <div class="field"><label for="new-pass2">Type the passcode again</label><input type="text" id="new-pass2" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" required></div>
+          <p class="muted">Three unrelated words are easy to share and hard to guess. Capital letters matter.</p>
+          <button type="submit" class="btn primary" id="setup-btn">Check the key and finish setup</button>
+          <p class="gate-msg" id="setup-msg" role="alert"></p>
+        </form>
+        <div class="stack" id="setup-step2" hidden>
+          <ol>
+            <li>Copy the text below.</li>
+            <li>On GitHub, open the repository that holds this page, open <strong>config.js</strong>, and press the pencil icon to edit it.</li>
+            <li>Delete everything in the file, paste this text, and press <strong>Commit changes</strong>.</li>
+            <li>Come back here and press the button below. Other devices can open the log a few minutes after step 3.</li>
+          </ol>
+          <div class="field"><label for="config-text">Text for config.js</label><textarea class="code" id="config-text" readonly></textarea></div>
+          <div><button type="button" class="btn" id="config-copy">Copy the text</button></div>
+          <button type="button" class="btn primary" id="setup-open">Open the log on this device</button>
+          <p class="gate-msg" id="setup-msg2" role="alert"></p>
+        </div>
+      </div>
+    </details>
+  </div>
+</main>
+
+<div class="wrap" id="app" hidden>
+  <header class="top">
+    <div class="top-row">
+      <h1 id="app-title">Diabetes Log</h1>
+      <span class="status" id="status" role="status" data-kind="busy">Loading saved entries</span>
+    </div>
+    <div class="datebar">
+      <button type="button" class="icon-btn" id="prev-day" aria-label="Previous day">&#8249;</button>
+      <button type="button" class="icon-btn" id="next-day" aria-label="Next day">&#8250;</button>
+      <span class="day-name" id="day-name"></span>
+      <button type="button" class="btn small" id="go-today">Today</button>
+      <input type="date" id="date-pick" aria-label="Jump to a date">
+    </div>
+  </header>
+
+  <div class="alerts" id="alerts" aria-live="polite"></div>
+
+  <section class="card plan" aria-label="Current insulin plan">
+    <p class="plan-text" id="plan-text">Insulin plan loading</p>
+    <button type="button" class="btn small ghost" id="plan-edit">Change plan</button>
+    <form class="plan-form" id="plan-form" hidden>
+      <div class="field wide"><label for="plan-pet">Pet's name</label><input type="text" id="plan-pet" autocomplete="off" maxlength="40"></div>
+      <div class="field wide"><label for="plan-insulin">Insulin</label><input type="text" id="plan-insulin" autocomplete="off" maxlength="40"></div>
+      <div class="field narrow"><label for="plan-dose">Units per shot</label><input type="number" id="plan-dose" min="0" max="40" step="0.5" inputmode="decimal"></div>
+      <div class="field wide"><label for="plan-shots">Schedule</label><select id="plan-shots"><option value="1">Once a day, with breakfast</option><option value="2">Twice a day, with each meal</option></select></div>
+      <div class="field wide"><label for="plan-vet">Vet's name</label><input type="text" id="plan-vet" autocomplete="off" maxlength="80"></div>
+      <div class="field wide"><label for="plan-phone">Vet's phone</label><input type="tel" id="plan-phone" autocomplete="off" maxlength="30"></div>
+      <button type="submit" class="btn primary">Save plan</button>
+      <button type="button" class="btn ghost" id="plan-cancel">Cancel</button>
+    </form>
+  </section>
+
+  <fieldset class="lock" id="lock" disabled>
+    <div class="periods" id="periods"></div>
+
+    <section class="card" aria-labelledby="h-day">
+      <div class="card-head"><h2 id="h-day">Whole day</h2></div>
+      <div class="group" id="day-group"></div>
+      <div class="group">
+        <div class="field"><label for="notes">Notes (snacks, activity, anything unusual)</label><textarea id="notes" data-path="notes"></textarea></div>
+      </div>
+    </section>
+  </fieldset>
+
+  <section class="card" aria-labelledby="h-hist">
+    <div class="card-head"><h2 id="h-hist">Last 14 days</h2><span class="hint">Tap a day to open it</span></div>
+    <div class="scroll"><table class="hist" id="hist"><thead></thead><tbody></tbody></table></div>
+    <div class="legend" aria-hidden="true">
+      <span>Urine glucose:</span>
+      <span class="sw"><i style="box-shadow: inset 0 0 0 2px var(--warn)"></i>Neg</span>
+      <span class="sw"><i style="background: var(--seq-1)"></i>Trace</span>
+      <span class="sw"><i style="background: var(--seq-2)"></i>1+</span>
+      <span class="sw"><i style="background: var(--seq-3)"></i>2+</span>
+      <span class="sw"><i style="background: var(--seq-4)"></i>3+</span>
+      <span class="sw"><i style="background: var(--seq-5)"></i>4+</span>
+      <span class="sw"><i style="background: var(--crit)"></i>Needs a call</span>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h-weight">
+    <div class="card-head"><h2 id="h-weight">Weekly weigh-in</h2></div>
+    <ul class="weights" id="weights"><li class="empty-note">Weigh-ins will be listed here.</li></ul>
+    <fieldset class="lock" id="lock-w" disabled>
+      <form class="fields" id="weight-form">
+        <div class="field"><label for="w-date">Date</label><input type="date" id="w-date" required></div>
+        <div class="field narrow"><label for="w-lb">Pounds</label><input type="number" id="w-lb" min="1" max="60" step="0.1" inputmode="decimal" required></div>
+        <div class="field narrow"><label>&nbsp;</label><button type="submit" class="btn primary">Add</button></div>
+      </form>
+    </fieldset>
+  </section>
+
+  <details class="card">
+    <summary>If something looks wrong</summary>
+    <ul>
+      <li><strong>Low blood sugar</strong> looks like weakness, a wobbly or drunk walk, trembling, confusion, or a seizure. It is most likely 3 to 8 hours after a shot.</li>
+      <li>Rub about 1 tablespoon of Karo syrup on her gums. If she is not clearly better in 15 minutes, or she gets worse, go to the vet or an emergency clinic.</li>
+      <li>If she has not eaten, do not give insulin. If she eats only about half, the vet's sheet says give half the dose and call the hospital.</li>
+      <li>If a shot only partly goes in, do not give a second one. Wait for the next scheduled dose.</li>
+      <li>Any ketones on a strip, or vomiting with poor appetite, means a call to the vet the same day.</li>
+    </ul>
+    <p class="vet-line" id="vet-line" hidden></p>
+    <p class="foot" style="margin-top:10px">Taken from the vet's discharge handouts. The vet's instructions always come first.</p>
+  </details>
+
+  <details class="card" id="tools">
+    <summary>Backup and this device</summary>
+    <div class="tools">
+      <div class="tool">
+        <p>Save a copy of every entry to this device. Worth doing before a vet visit or every few weeks.</p>
+        <div class="row"><button type="button" class="btn" id="export-btn">Download a backup</button><span class="muted" id="export-msg"></span></div>
+      </div>
+      <div class="tool">
+        <p>Bring in entries from a backup file. Entries in the file replace entries here for the same dates.</p>
+        <div class="row"><input type="file" id="import-file" accept=".json,application/json" aria-label="Choose a backup file"></div>
+        <div class="row" id="import-confirm" hidden><span id="import-summary"></span><button type="button" class="btn primary" id="import-go">Import</button><button type="button" class="btn ghost" id="import-cancel">Cancel</button></div>
+        <p class="muted" id="import-msg"></p>
+      </div>
+      <div class="tool" id="config-tool" hidden>
+        <p>Setup text for config.js. Paste it over everything in config.js on GitHub so other devices can open the log.</p>
+        <div class="field"><label for="config-again">Text for config.js</label><textarea class="code" id="config-again" readonly></textarea></div>
+        <div class="row"><button type="button" class="btn" id="config-copy2">Copy the text</button></div>
+      </div>
+      <div class="tool">
+        <p>Forget the passcode on this device. The next visit will ask for it again.</p>
+        <div class="row"><button type="button" class="btn" id="lock-device">Lock this device</button></div>
+      </div>
+    </div>
+  </details>
+
+  <p class="foot">Entries save automatically and reach every other device that has the passcode within about a minute. They are scrambled with the passcode before they leave this device.</p>
+</div>
+
+<script src="config.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var pad = function (n) { return String(n).padStart(2, '0'); };
+  var ymd = function (d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+  var parseYmd = function (s) { var p = String(s).split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); };
+  var addDays = function (s, n) { var d = parseYmd(s); d.setDate(d.getDate() + n); return ymd(d); };
+  var todayStr = function () { return ymd(new Date()); };
+  var nowHM = function () { var d = new Date(); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+  var clone = function (o) { return JSON.parse(JSON.stringify(o)); };
+  var isDate = function (s) { return /^\d{4}-\d{2}-\d{2}$/.test(String(s)); };
+  var isObj = function (o) { return !!o && typeof o === 'object' && !Array.isArray(o); };
+
+  var EATEN = [['all', 'All'], ['most', 'Most'], ['half', 'Half'], ['little', 'A little'], ['none', 'None']];
+  var GLU = [['neg', 'Neg'], ['trace', 'Trace'], ['1', '1+'], ['2', '2+'], ['3', '3+'], ['4', '4+']];
+  var KET = [['neg', 'Neg'], ['trace', 'Trace'], ['small', 'Small'], ['mod', 'Moderate'], ['large', 'Large']];
+  var NID = [['N', 'Normal'], ['I', 'More'], ['D', 'Less']];
+  var ACC = [['none', 'None'], ['sleep', 'While asleep'], ['awake', 'While awake']];
+  var SITES = ['Left shoulder', 'Right shoulder', 'Left side', 'Right side', 'Left hip', 'Right hip'];
+  var label = function (table, v) { for (var i = 0; i < table.length; i++) if (table[i][0] === v) return table[i][1]; return ''; };
+
+  /* ---------- configuration ---------- */
+  var PARTS = ['am', 'pm', 'day'];
+  var CHECK = 'diabetes-log';
+  var ITERATIONS = 600000;
+  var STORE_KEY = 'diabetesLog.session';
+  var CFG = window.DIABETES_LOG_CONFIG || {};
+  var API = String(CFG.api || '').replace(/\/+$/, '');
+  if (!/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/[\w-]+)*$/i.test(API)) API = 'https://api.github.com';
+  var POLL_MS = Math.max(3, Number(CFG.pollSeconds) || 30) * 1000;
+  var REPO_RE = /^[A-Za-z0-9][A-Za-z0-9-]{0,38}\/[A-Za-z0-9._-]{1,100}$/;
+  function cleanRepo(s) {
+    s = String(s || '').trim().replace(/^https?:\/\/(www\.)?github\.com\//i, '').replace(/\.git$/i, '').replace(/\/+$/, '').replace(/\s*\/\s*/, '/');
+    return REPO_RE.test(s) ? s : '';
+  }
+  var CFG_REPO = cleanRepo(CFG.repo), CFG_ACCESS = typeof CFG.access === 'string' ? CFG.access.trim() : '';
+  var CFG_OK = !!CFG_REPO && /^v1\.[^.]+\.[^.]+$/.test(CFG_ACCESS);
+
+  var blankDay = function () { return { am: {}, pm: {}, accident: '', vomiting: false, lowSugar: false, notes: '' }; };
+  var blankPlan = function () { return { dose: null, shots: 1, insulin: '', petName: '', vetName: '', vetPhone: '' }; };
+  var str = function (v, max) { return typeof v === 'string' ? v.slice(0, max || 200) : ''; };
+  function normPlan(p) {
+    var out = blankPlan(); if (!isObj(p)) return out;
+    out.dose = (p.dose == null || p.dose === '' || !isFinite(Number(p.dose))) ? null : Number(p.dose);
+    out.shots = Number(p.shots) === 2 ? 2 : 1;
+    out.insulin = str(p.insulin, 40); out.petName = str(p.petName, 40); out.vetName = str(p.vetName, 80); out.vetPhone = str(p.vetPhone, 30);
+    return out;
+  }
+  function getPart(d, part) {
+    if (part === 'am' || part === 'pm') return isObj(d[part]) ? d[part] : {};
+    return { accident: d.accident || '', vomiting: !!d.vomiting, lowSugar: !!d.lowSugar, notes: d.notes || '' };
+  }
+  function setPart(d, part, v) {
+    if (part === 'am' || part === 'pm') { d[part] = isObj(v) ? v : {}; return; }
+    v = isObj(v) ? v : {};
+    d.accident = str(v.accident, 20); d.vomiting = !!v.vomiting; d.lowSugar = !!v.lowSugar; d.notes = str(v.notes, 4000);
+  }
+  var partOf = function (path) { var h = path.split('.')[0]; return (h === 'am' || h === 'pm') ? h : 'day'; };
+
+  var state = {
+    repo: null, token: null, key: null, open: false, loaded: false, denied: false, publicRepo: false, problem: '', unpublished: false,
+    cache: {}, days: {}, weights: {}, plan: blankPlan(),
+    date: todayStr(), draft: blankDay(), dirty: { am: false, pm: false, day: false }, showPmInsulin: false
+  };
+  var files = {};
+
+  /* ---------- scrambling (the passcode never leaves this device) ---------- */
+  var te = new TextEncoder(), td = new TextDecoder();
+  function b64(buf) { var b = new Uint8Array(buf), s = ''; for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s); }
+  function unb64(s) { var bin = atob(s), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; }
+  function concat(a, b) { var u = new Uint8Array(a.length + b.length); u.set(a, 0); u.set(b, a.length); return u; }
+  function derive(pass, repo) {
+    if (!window.crypto || !crypto.subtle) return Promise.reject({ code: 'insecure' });
+    var salt = te.encode('diabetes-log-v2|' + repo.toLowerCase());
+    return crypto.subtle.importKey('raw', te.encode(pass.normalize('NFKC')), 'PBKDF2', false, ['deriveBits'])
+      .then(function (k) { return crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: salt, iterations: ITERATIONS }, k, 256); })
+      .then(function (bits) { return crypto.subtle.digest('SHA-256', concat(new Uint8Array(bits), te.encode('|key'))); })
+      .then(function (d) { return new Uint8Array(d); });
+  }
+  function importAes(raw) {
+    if (!window.crypto || !crypto.subtle) return Promise.reject({ code: 'insecure' });
+    return crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']);
+  }
+  function sealWith(key, path, obj) {
+    var iv = crypto.getRandomValues(new Uint8Array(12));
+    return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv, additionalData: te.encode(path) }, key, te.encode(JSON.stringify(obj)))
+      .then(function (ct) { return 'v1.' + b64(iv) + '.' + b64(ct); });
+  }
+  function unsealWith(key, path, s) {
+    if (typeof s !== 'string') return Promise.resolve(null);
+    var p = s.split('.'); if (p.length !== 3 || p[0] !== 'v1') return Promise.resolve(null);
+    var iv, ct; try { iv = unb64(p[1]); ct = unb64(p[2]); } catch (e) { return Promise.resolve(null); }
+    return crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv, additionalData: te.encode(path) }, key, ct)
+      .then(function (pt) { return JSON.parse(td.decode(pt)); }).catch(function () { return null; });
+  }
+  function seal(path, obj) { return sealWith(state.key, path, obj); }
+  function unseal(path, s) { return unsealWith(state.key, path, s); }
+  var accessPath = function (repo) { return 'access|' + repo.toLowerCase(); };
+
+  /* ---------- storage requests (a private GitHub repository) ---------- */
+  var FILE_RE = /^(main|\d{4}-\d{2})\.json$/;
+  function fileFor(path) { var m = /^days\/(\d{4}-\d{2})-\d{2}\//.exec(path); return m ? m[1] + '.json' : 'main.json'; }
+  function gh(method, path, body) {
+    var init = { method: method, cache: 'no-store', headers: { 'Accept': 'application/vnd.github+json', 'Authorization': 'Bearer ' + state.token } };
+    if (body !== undefined) { init.body = JSON.stringify(body); init.headers['Content-Type'] = 'application/json'; }
+    return fetch(API + '/repos/' + state.repo + path, init).then(function (r) {
+      if (r.ok) return r.json();
+      var err = new Error('HTTP ' + r.status); err.status = r.status;
+      err.limited = r.status === 429 || (r.status === 403 && (r.headers.get('x-ratelimit-remaining') === '0' || !!r.headers.get('retry-after')));
+      throw err;
+    });
+  }
+  function setFile(name, sha, items) {
+    var f = files[name] || (files[name] = { old: {}, at: 0 });
+    if (f.sha && f.sha !== sha) f.old[f.sha] = 1;
+    f.sha = sha; f.items = items;
+  }
+  function packFile(items) { return btoa(JSON.stringify({ v: 1, items: items })); }
+  function fetchFile(name) {
+    return gh('GET', '/contents/data/' + name).then(function (j) {
+      var f = files[name];
+      if (!j || typeof j.sha !== 'string' || (f && (f.sha === j.sha || f.old[j.sha]))) return;
+      var items = {};
+      try { var o = JSON.parse(atob(String(j.content || '').replace(/\s+/g, ''))); if (isObj(o) && isObj(o.items)) items = o.items; } catch (e) {}
+      setFile(name, j.sha, items);
+    }, function (e) { if (e.status !== 404) throw e; });
+  }
+  var syncing = null;
+  function sync() {
+    if (syncing) return syncing;
+    syncing = gh('GET', '/contents/data')
+      .catch(function (e) { if (e.status !== 404) throw e; return gh('GET', '').then(function () { return []; }); })
+      .then(function (list) {
+        var seen = {}, jobs = [];
+        (Array.isArray(list) ? list : []).forEach(function (it) {
+          if (!it || it.type !== 'file' || !FILE_RE.test(it.name) || typeof it.sha !== 'string') return;
+          seen[it.name] = 1; var f = files[it.name];
+          if (f && (f.sha === it.sha || f.old[it.sha])) return;
+          jobs.push(fetchFile(it.name));
+        });
+        Object.keys(files).forEach(function (n) { if (!seen[n] && Date.now() - files[n].at > 120000) delete files[n]; });
+        return Promise.all(jobs);
+      })
+      .then(function () { return reconcile(); })
+      .then(function () { syncing = null; }, function (e) { syncing = null; throw e; });
+    return syncing;
+  }
+
+  /* ---------- passcode screen ---------- */
+  function setMsg(el, text, kind) { el.textContent = text || ''; el.dataset.kind = kind || ''; }
+  function explain(e, fromSetup) {
+    if (e && e.code === 'insecure') return 'This page has to be opened from its https:// address to work.';
+    if (e && e.code === 'wrong') return "That passcode didn't open the log. Check the spelling and capital letters.";
+    if (e && e.code === 'public') return 'That repository is public. On GitHub, open its Settings, scroll down to the Danger Zone, change the visibility to private, then try again.';
+    if (e && e.status === 401) return fromSetup
+      ? 'GitHub did not accept the access key. Copy the whole key again, from github_pat_ to the end.'
+      : 'GitHub no longer accepts the access key for this log. It may have expired. Whoever set up the log needs to make a new key and run First-time setup again.';
+    if (e && e.status === 404) return fromSetup
+      ? "GitHub can't find that repository with this key. Check the spelling, and check that the key was given access to this repository."
+      : "GitHub can't find the storage for this log. Whoever set it up should check that the storage repository still exists.";
+    if (e && e.status === 403 && !e.limited) return fromSetup
+      ? 'The key can open the repository but is not allowed to save to it. Make a new key with Contents set to "Read and write".'
+      : 'GitHub refused the request. Try again in a few minutes.';
+    if (e && e.status) return 'GitHub answered with an error (' + e.status + '). Try again in a minute.';
+    return "Can't reach GitHub. Check your internet connection and try again.";
+  }
+  function remembered() { try { var s = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); return (s && s.r && s.k && s.a) ? s : null; } catch (e) { return null; } }
+  function remember(repo, raw, access) { try { localStorage.setItem(STORE_KEY, JSON.stringify({ r: repo, k: b64(raw), a: access })); } catch (e) {} }
+  function forget() { try { localStorage.removeItem(STORE_KEY); } catch (e) {} }
+  function resetSession() { state.repo = null; state.token = null; state.key = null; files = {}; }
+  var session = null;
+  function configText(repo, access) {
+    return '// Settings for the diabetes log, made by its First-time setup.\n// This text replaces everything in config.js on GitHub.\nwindow.DIABETES_LOG_CONFIG = {\n  repo: ' + JSON.stringify(repo) + ',\n  access: ' + JSON.stringify(access) + '\n};\n';
+  }
+
+  function openWith(repo, raw, access, keep) {
+    var key;
+    return importAes(raw).then(function (k) { key = k; return unsealWith(k, accessPath(repo), access); })
+      .then(function (a) {
+        if (!a || typeof a.t !== 'string' || !a.t) throw { code: 'wrong' };
+        state.repo = repo; state.key = key; state.token = a.t;
+        return gh('GET', '');
+      })
+      .then(function (info) {
+        state.publicRepo = !!info && info.private === false;
+        session = { repo: repo, access: access };
+        state.unpublished = !(CFG_OK && CFG_REPO.toLowerCase() === repo.toLowerCase() && CFG_ACCESS === access);
+        if (keep) remember(repo, raw, access); else forget();
+        enterApp();
+      });
+  }
+  var gateBusy = false;
+  function busy(on, btn, text) { gateBusy = on; $$('#gate button').forEach(function (b) { b.disabled = on; }); if (btn) { if (on) { btn.dataset.label = btn.textContent; btn.textContent = text || 'Working'; } else if (btn.dataset.label) { btn.textContent = btn.dataset.label; } } }
+  function copyFrom(ta, btn) {
+    var label = btn.textContent, done = function () { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = label; }, 2500); };
+    var fallback = function () { ta.focus(); ta.select(); try { if (document.execCommand('copy')) done(); } catch (e) {} };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(done, fallback); else fallback();
+  }
+
+  $('#pass-show').addEventListener('click', function () { var i = $('#pass'); var show = i.type === 'password'; i.type = show ? 'text' : 'password'; this.textContent = show ? 'Hide' : 'Show'; });
+  $('#unlock-form').addEventListener('submit', function (e) {
+    e.preventDefault(); if (gateBusy || !CFG_OK) return;
+    var pass = $('#pass').value.trim(); if (!pass) return;
+    var btn = $('#unlock-btn'); setMsg($('#gate-msg'), ''); busy(true, btn, 'Opening');
+    derive(pass, CFG_REPO).then(function (raw) { return openWith(CFG_REPO, raw, CFG_ACCESS, $('#remember').checked); })
+      .then(function () { $('#pass').value = ''; busy(false, btn); }, function (err) { resetSession(); busy(false, btn); setMsg($('#gate-msg'), explain(err, false), 'error'); });
+  });
+  var setupReady = null;
+  $('#setup-form').addEventListener('submit', function (e) {
+    e.preventDefault(); if (gateBusy) return;
+    var repo = cleanRepo($('#setup-repo').value), token = $('#setup-token').value.replace(/\s+/g, '');
+    var a = $('#new-pass').value.trim(), b = $('#new-pass2').value.trim(), msg = $('#setup-msg');
+    if (!repo) { setMsg(msg, 'Type the storage repository as your GitHub username, a slash, then its name. For example: your-name/log-data', 'error'); return; }
+    if (!/^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/.test(token)) { setMsg(msg, 'That does not look like a GitHub access key. It starts with github_pat_ and is about 90 characters long.', 'error'); return; }
+    if (a.length < 8) { setMsg(msg, 'Use at least 8 characters for the passcode.', 'error'); return; }
+    if (a !== b) { setMsg(msg, 'The two passcodes are not the same.', 'error'); return; }
+    var btn = $('#setup-btn'), rawKey; setMsg(msg, ''); busy(true, btn, 'Checking with GitHub'); setupReady = null; $('#setup-step2').hidden = true;
+    derive(a, repo).then(function (raw) { rawKey = raw; return importAes(raw); })
+      .then(function (k) { resetSession(); state.repo = repo; state.token = token; state.key = k; return gh('GET', ''); })
+      .then(function (info) { if (info && info.private === false) throw { code: 'public' }; return fetchFile('main.json'); })
+      .then(function () { return seal('meta', { check: CHECK, created: new Date().toISOString() }); })
+      .then(function (c) {
+        var f = files['main.json'], items = f ? clone(f.items) : {}; items.meta = c;
+        var body = { message: 'Set up log', content: packFile(items) }; if (f && f.sha) body.sha = f.sha;
+        return gh('PUT', '/contents/data/main.json', body).then(function (res) { setFile('main.json', res.content.sha, items); files['main.json'].at = Date.now(); });
+      })
+      .then(function () { return sealWith(state.key, accessPath(repo), { t: token }); })
+      .then(function (access) {
+        setupReady = { repo: repo, raw: rawKey, access: access };
+        $('#config-text').value = configText(repo, access); $('#setup-step2').hidden = false; $('#setup-token').value = ''; busy(false, btn);
+        setMsg(msg, 'GitHub accepted the key and a test save worked. Finish with the steps below.', 'ok');
+      })
+      .catch(function (err) { resetSession(); busy(false, btn); setMsg(msg, explain(err, true), 'error'); });
+  });
+  $('#config-copy').addEventListener('click', function () { copyFrom($('#config-text'), this); });
+  $('#setup-open').addEventListener('click', function () {
+    if (gateBusy || !setupReady) return;
+    var btn = this, msg = $('#setup-msg2'); setMsg(msg, ''); busy(true, btn, 'Opening');
+    openWith(setupReady.repo, setupReady.raw, setupReady.access, $('#remember').checked)
+      .then(function () { busy(false, btn); $('#new-pass').value = ''; $('#new-pass2').value = ''; }, function (err) { busy(false, btn); setMsg(msg, explain(err, true), 'error'); });
+  });
+
+  /* ---------- build the form ---------- */
+  function seg(path, legend, opts) {
+    var name = path.replace('.', '-');
+    return '<fieldset class="seg"><legend>' + legend + '</legend><div class="seg-row">' + opts.map(function (o) {
+      return '<label class="pill"><input type="radio" name="' + name + '" id="' + name + '-' + o[0] + '" value="' + o[0] + '" data-path="' + path + '"><span>' + o[1] + '</span></label>';
+    }).join('') + '</div></fieldset>';
+  }
+  function timeField(path, text) {
+    var id = path.replace('.', '-');
+    return '<div class="field time"><label for="' + id + '">' + text + '</label><div class="with-btn"><input type="time" id="' + id + '" data-path="' + path + '"><button type="button" class="btn small" data-now="' + id + '">Now</button></div></div>';
+  }
+  function periodCard(p, title, hint) {
+    return '<section class="card" id="card-' + p + '" aria-labelledby="h-' + p + '">' +
+      '<div class="card-head"><h2 id="h-' + p + '">' + title + '</h2><span class="hint">' + hint + '</span></div>' +
+      '<div class="group"><h3>Food</h3><div class="fields">' + timeField(p + '.foodTime', 'Time fed') +
+        '<div class="field amount"><label for="' + p + '-foodGiven">Amount given</label><input type="text" id="' + p + '-foodGiven" data-path="' + p + '.foodGiven" placeholder="cups" autocomplete="off"></div></div>' +
+        seg(p + '.foodEaten', 'How much she ate', EATEN) + '</div>' +
+      '<div class="group" id="' + p + '-insulin"><h3>Insulin</h3>' +
+        '<div><button type="button" class="btn primary" data-quick="' + p + '">Gave the dose now</button></div>' +
+        '<div class="fields">' + timeField(p + '.insulinTime', 'Time given') +
+        '<div class="field narrow"><label for="' + p + '-insulinUnits">Units</label><input type="number" id="' + p + '-insulinUnits" data-path="' + p + '.insulinUnits" min="0" max="40" step="0.5" inputmode="decimal"></div>' +
+        '<div class="field"><label for="' + p + '-insulinSite">Where</label><select id="' + p + '-insulinSite" data-path="' + p + '.insulinSite"><option value=""></option>' +
+          SITES.map(function (s) { return '<option>' + s + '</option>'; }).join('') + '</select></div></div></div>' +
+      (p === 'pm' ? '<div class="group" id="pm-insulin-add"><div><button type="button" class="btn small ghost" id="pm-insulin-toggle">Log an evening shot</button></div></div>' : '') +
+      '<div class="group"><h3>Urine strip</h3><div class="fields">' + timeField(p + '.stripTime', 'Time tested') + '</div>' +
+        seg(p + '.glucose', 'Glucose', GLU) + seg(p + '.ketones', 'Ketones', KET) + '</div>' +
+      '<div class="group"><h3>How she seems</h3>' + seg(p + '.thirst', 'Thirst', NID) + seg(p + '.urination', 'Urination', NID) + seg(p + '.activity', 'Activity', NID) + '</div>' +
+      '</section>';
+  }
+  $('#periods').innerHTML = periodCard('am', 'Morning', 'Breakfast and insulin') + periodCard('pm', 'Evening', 'Second meal');
+  $('#day-group').innerHTML = seg('accident', 'Urine accidents', ACC) +
+    '<div class="checks"><label class="check"><input type="checkbox" id="vomiting" data-path="vomiting">Vomited</label>' +
+    '<label class="check"><input type="checkbox" id="lowSugar" data-path="lowSugar">Wobbly, weak or shaky</label></div>';
+
+  function getPath(obj, path) { var parts = path.split('.'); var o = obj; for (var i = 0; i < parts.length; i++) { if (o == null) return undefined; o = o[parts[i]]; } return o; }
+  function setPath(obj, path, val) { var parts = path.split('.'); var o = obj; for (var i = 0; i < parts.length - 1; i++) { if (!isObj(o[parts[i]])) o[parts[i]] = {}; o = o[parts[i]]; } o[parts[parts.length - 1]] = val; }
+
+  /* ---------- saving: an outbox, one save at a time, kept until it succeeds ---------- */
+  var outbox = {}, pumping = false, failed = false, retryTimer = null, saveTimer = null, slow = false, slowTimer = null, pollDown = false, conflicts = 0;
+  var anyDirty = function () { return PARTS.some(function (p) { return state.dirty[p]; }); };
+  function setStatus(kind, text, retry) {
+    var el = $('#status'); el.dataset.kind = kind; el.textContent = text;
+    if (retry) { var b = document.createElement('button'); b.type = 'button'; b.className = 'btn small'; b.textContent = 'Try again'; b.addEventListener('click', function () { pump(); }); el.appendChild(b); }
+  }
+  function refreshStatus() {
+    if (!state.open) return;
+    var n = Object.keys(outbox).length;
+    if (state.denied) { setStatus('error', 'The access key stopped working.'); return; }
+    if (!state.loaded) { setStatus('busy', slow ? "Can't reach the saved entries yet. Still trying." : 'Loading saved entries'); return; }
+    if (failed && n) { setStatus('error', 'Not saved yet. Still trying.', true); return; }
+    if (n || anyDirty()) { setStatus('busy', 'Saving'); return; }
+    if (pollDown) { setStatus('busy', 'Reconnecting'); return; }
+    setStatus('saved', 'All changes saved');
+  }
+  function noteProblem(e) {
+    var p = (e && e.status === 403 && !e.limited) ? 'save' : ((e && e.status === 404) ? 'gone' : '');
+    if (p !== state.problem) { state.problem = p; renderAlerts(); }
+  }
+  function saveFailed(e) { failed = true; conflicts = 0; noteProblem(e); refreshStatus(); clearTimeout(retryTimer); retryTimer = setTimeout(pump, 15000); }
+  function pump() {
+    clearTimeout(retryTimer);
+    if (pumping || state.denied || !state.open || !state.loaded) return;
+    var paths = Object.keys(outbox); if (!paths.length) { failed = false; refreshStatus(); return; }
+    pumping = true; refreshStatus();
+    var name = fileFor(paths[0]);
+    var batch = paths.filter(function (p) { return fileFor(p) === name; }).map(function (p) { return { p: p, job: outbox[p] }; });
+    Promise.all(batch.map(function (b) { return b.job.v === null ? null : seal(b.p, b.job.v); })).then(function (sealed) {
+      var f = files[name], items = f ? clone(f.items) : {};
+      batch.forEach(function (b, i) { if (sealed[i] === null) delete items[b.p]; else items[b.p] = sealed[i]; });
+      var body = { message: 'Update log', content: packFile(items) }; if (f && f.sha) body.sha = f.sha;
+      return gh('PUT', '/contents/data/' + name, body).then(function (res) {
+        setFile(name, res.content.sha, items); files[name].at = Date.now();
+        batch.forEach(function (b, i) {
+          if (sealed[i] === null) delete state.cache[b.p]; else state.cache[b.p] = { c: sealed[i], v: b.job.v };
+          if (outbox[b.p] === b.job) delete outbox[b.p];
+        });
+      });
+    }).then(function () {
+      pumping = false; failed = false; conflicts = 0; noteProblem(null); rebuild(); pump();
+    }, function (e) {
+      pumping = false;
+      if (e && e.status === 401) { onDenied(); return; }
+      if (e && (e.status === 409 || e.status === 422) && conflicts < 4) {
+        conflicts++;
+        setTimeout(function () { fetchFile(name).then(function () { return reconcile(); }).then(pump, function () { saveFailed(e); }); }, 300 * conflicts);
+        return;
+      }
+      saveFailed(e);
+    });
+  }
+  function queue(path, v) { outbox[path] = { v: v }; }
+  function markDirty(path) { state.dirty[partOf(path)] = true; clearTimeout(saveTimer); saveTimer = setTimeout(flushDraft, 900); refreshStatus(); }
+  function flushDraft() {
+    clearTimeout(saveTimer);
+    if (!state.open || !state.loaded) return;
+    var date = state.date, any = false;
+    PARTS.forEach(function (part) {
+      if (!state.dirty[part]) return;
+      state.dirty[part] = false; any = true; queue('days/' + date + '/' + part, clone(getPart(state.draft, part)));
+    });
+    if (any) { rebuild(); pump(); }
+  }
+
+  /* ---------- reading: keep a copy of the scrambled files, unscramble what changed ---------- */
+  var LEAF_RE = /^(plan|weights\/\d{4}-\d{2}-\d{2}|days\/\d{4}-\d{2}-\d{2}\/(am|pm|day))$/;
+  function leaves() {
+    var out = {};
+    Object.keys(files).forEach(function (n) {
+      var items = files[n].items || {};
+      Object.keys(items).forEach(function (p) { if (LEAF_RE.test(p) && fileFor(p) === n && typeof items[p] === 'string') out[p] = items[p]; });
+    });
+    return out;
+  }
+  function reconcile() {
+    var lv = leaves(), jobs = [];
+    Object.keys(state.cache).forEach(function (p) { if (!(p in lv)) delete state.cache[p]; });
+    Object.keys(lv).forEach(function (p) {
+      var c = state.cache[p]; if (c && c.c === lv[p]) return;
+      jobs.push(unseal(p, lv[p]).then(function (v) { state.cache[p] = { c: lv[p], v: v }; }));
+    });
+    return Promise.all(jobs).then(function () { rebuild(); });
+  }
+  function rebuild() {
+    var m = {};
+    Object.keys(state.cache).forEach(function (p) { if (isObj(state.cache[p].v)) m[p] = state.cache[p].v; });
+    Object.keys(outbox).forEach(function (p) { if (outbox[p].v === null) delete m[p]; else m[p] = outbox[p].v; });
+    var days = {}, weights = {}, plan = null;
+    Object.keys(m).forEach(function (p) {
+      var s = p.split('/');
+      if (p === 'plan') plan = m[p];
+      else if (s[0] === 'weights') weights[s[1]] = m[p];
+      else if (s[0] === 'days') { var d = days[s[1]] || (days[s[1]] = blankDay()); setPart(d, s[2], clone(m[p])); }
+    });
+    state.days = days; state.weights = weights; state.plan = normPlan(plan);
+    var cur = days[state.date] || blankDay();
+    PARTS.forEach(function (part) { if (!state.dirty[part]) setPart(state.draft, part, clone(getPart(cur, part))); });
+    renderAll();
+  }
+  var pollTimer = null;
+  function stopPoll() { clearTimeout(pollTimer); }
+  function poll() {
+    clearTimeout(pollTimer);
+    if (!state.open || state.denied) return;
+    sync().then(function () {
+      pollDown = false;
+      if (!state.loaded) { state.loaded = true; clearTimeout(slowTimer); slow = false; renderAll(); }
+      if (!failed) noteProblem(null);
+      refreshStatus(); pump();
+    }, function (e) {
+      if (e && e.status === 401) { onDenied(); return; }
+      pollDown = true; noteProblem(e); refreshStatus();
+    }).then(function () {
+      if (state.open && !state.denied) pollTimer = setTimeout(poll, document.visibilityState === 'hidden' ? Math.max(POLL_MS, 300000) : POLL_MS);
+    });
+  }
+  function onDenied() {
+    if (state.denied) return;
+    state.denied = true; stopPoll(); clearTimeout(retryTimer); renderAll();
+  }
+  function enterApp() {
+    state.open = true; $('#gate').hidden = true; $('#app').hidden = false;
+    slowTimer = setTimeout(function () { slow = true; refreshStatus(); }, 10000);
+    $('#config-tool').hidden = !state.unpublished;
+    if (state.unpublished && session) $('#config-again').value = configText(session.repo, session.access);
+    renderAll(); poll();
+  }
+
+  /* ---------- render ---------- */
+  function renderForm() {
+    $$('[data-path]').forEach(function (el) {
+      var v = getPath(state.draft, el.dataset.path);
+      if (el.type === 'radio') { el.checked = (v != null && String(v) === el.value); }
+      else if (el.type === 'checkbox') { el.checked = !!v; }
+      else { if (el === document.activeElement) return; var s = (v == null ? '' : String(v)); if (el.value !== s) el.value = s; }
+    });
+  }
+  function fmtDay(s) { return parseYmd(s).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' }); }
+  function renderDateBar() {
+    var t = todayStr();
+    $('#day-name').textContent = fmtDay(state.date) + (state.date === t ? ' (today)' : '');
+    $('#date-pick').value = state.date;
+    $('#go-today').hidden = state.date === t;
+  }
+  function planDose() { return state.plan.dose; }
+  function renderPlan() {
+    var title = (state.plan.petName ? state.plan.petName + "'s " : '') + 'Diabetes Log';
+    $('#app-title').textContent = title; if (state.open) document.title = title;
+    var el = $('#plan-text'); el.textContent = '';
+    var dose = planDose(), name = state.plan.insulin || 'Insulin';
+    if (dose == null) { el.textContent = state.loaded ? 'No insulin dose set yet. Press "Change plan" to add the dose the vet prescribed.' : 'Insulin plan loading'; }
+    else {
+      var strong = document.createElement('strong'); strong.textContent = name + ' ' + dose + (dose === 1 ? ' unit' : ' units');
+      el.appendChild(strong);
+      el.appendChild(document.createTextNode(state.plan.shots === 2 ? ', twice a day with meals' : ', once a day with breakfast'));
+    }
+    $$('[data-quick]').forEach(function (b) { b.hidden = dose == null; b.textContent = dose == null ? '' : 'Gave ' + dose + (dose === 1 ? ' unit' : ' units') + ' now'; });
+    var vet = $('#vet-line'), vn = state.plan.vetName, vp = state.plan.vetPhone;
+    vet.hidden = !(vn || vp); vet.textContent = [vn, vp].filter(Boolean).join(': ');
+  }
+  function pmInsulinVisible() {
+    var pm = state.draft.pm || {};
+    return state.plan.shots === 2 || state.showPmInsulin || !!pm.insulinTime || (pm.insulinUnits != null && pm.insulinUnits !== '') || !!pm.insulinSite;
+  }
+  function renderPmInsulin() { var show = pmInsulinVisible(); $('#pm-insulin').hidden = !show; $('#pm-insulin-add').hidden = show; }
+  function mergedDays() { var m = {}; Object.keys(state.days).forEach(function (k) { m[k] = state.days[k]; }); m[state.date] = state.draft; return m; }
+  function positive(k) { return k && k !== 'neg'; }
+
+  function renderAlerts() {
+    var d = state.draft, box = $('#alerts'), list = [];
+    var am = d.am || {}, pm = d.pm || {};
+    var dose = planDose();
+    if (state.denied) list.push(['crit', 'Locked', 'GitHub no longer accepts the access key for this log. It may have expired or been removed. Whoever set up the log needs to make a new key and run First-time setup again. Entries already saved are safe.']);
+    if (state.unpublished) list.push(['warn', 'Finish setup', 'This device is using the setup you just made, but config.js on GitHub does not have it yet, so other devices cannot open the log. Paste the setup text into config.js (it is under "Backup and this device" below). If you already did, wait a few minutes and reload this page.']);
+    if (state.problem === 'save') list.push(['crit', 'Not saving', 'GitHub is refusing to save. The access key may be read only or may have lost its access to the storage repository. Whoever set up the log should check the key.']);
+    if (state.problem === 'gone') list.push(['crit', 'Storage missing', "GitHub can't find the storage repository. Whoever set up the log should check that it still exists and that the access key still covers it."]);
+    if (state.publicRepo) list.push(['warn', 'Fix storage', 'The storage repository is public. Entries are still scrambled, but it is meant to be private. On GitHub, open its Settings and change the visibility to private.']);
+    if (d.lowSugar) list.push(['crit', 'Act now', 'Signs of low blood sugar. Rub about 1 tablespoon of Karo syrup on her gums. If she is not clearly better in 15 minutes, go to the vet or an emergency clinic.']);
+    if (positive(am.ketones) || positive(pm.ketones)) list.push(['crit', 'Call the vet', 'Ketones showed on a strip. Call the vet today. Go in right away if she is also vomiting, not eating or very tired.']);
+    var negToday = am.glucose === 'neg' || pm.glucose === 'neg';
+    if (negToday) {
+      var prev = state.days[addDays(state.date, -1)] || {};
+      var negPrev = (prev.am && prev.am.glucose === 'neg') || (prev.pm && prev.pm.glucose === 'neg');
+      list.push(['warn', 'Heads up', negPrev ? 'Urine glucose was negative two days in a row. Her dose may be too strong. Call the vet before the next shot.' : 'Urine glucose is negative. Her dose may be too strong, so watch for wobbliness today. If it is negative again tomorrow, call the vet.']);
+    }
+    var periods = [['am', am, 'breakfast']]; if (state.plan.shots === 2) periods.push(['pm', pm, 'dinner']);
+    periods.forEach(function (p) {
+      var x = p[1]; var given = !!x.insulinTime || (x.insulinUnits != null && x.insulinUnits !== '');
+      if (given) return;
+      if (x.foodEaten === 'none') list.push(['warn', 'Before insulin', 'She did not eat ' + p[2] + '. The vet\'s sheet says do not give insulin. Call the vet.']);
+      else if (x.foodEaten === 'half' || x.foodEaten === 'little') list.push(['warn', 'Before insulin', 'She ate about half of ' + p[2] + ' or less. The vet\'s sheet says give half the dose' + (dose != null ? ' (' + (dose / 2) + ' units)' : '') + ' and call the hospital.']);
+    });
+    if (d.vomiting) list.push(['warn', 'Heads up', 'Vomiting in a diabetic dog is worth a call to the vet today, sooner if she also has ketones or will not eat.']);
+    if (dose != null) [am, pm].forEach(function (x, i) {
+      if (x.insulinUnits != null && x.insulinUnits !== '' && Number(x.insulinUnits) !== dose) list.push(['note', 'Note', (i ? 'Evening' : 'Morning') + ' dose logged as ' + Number(x.insulinUnits) + ' units. The plan says ' + dose + '.']);
+    });
+    box.textContent = '';
+    list.forEach(function (a) {
+      var el = document.createElement('div'); el.className = 'alert ' + a[0];
+      var tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = a[1];
+      var p = document.createElement('p'); p.textContent = a[2];
+      el.appendChild(tag); el.appendChild(p); box.appendChild(el);
+    });
+  }
+
+  var worst = function (a, b) { if (a === 'I' || b === 'I') return 'I'; if (a === 'D' || b === 'D') return 'D'; if (a === 'N' || b === 'N') return 'N'; return ''; };
+  var NID_SHORT = { N: 'OK', I: 'More', D: 'Less' };
+  var EAT_SHORT = { all: 'All', most: 'Most', half: 'Half', little: 'Little', none: 'None' };
+  var KET_RANK = ['', 'neg', 'trace', 'small', 'mod', 'large'];
+  function gluCell(x) { var g = x && x.glucose; var t = label(GLU, g); if (!t) return null; return { text: t, cls: 'g-' + g, title: 'Urine glucose ' + t + (x.stripTime ? ' at ' + x.stripTime : '') }; }
+  var ROWS = [
+    ['Insulin units', function (d) {
+      var a = d.am && d.am.insulinUnits, p = d.pm && d.pm.insulinUnits; var has = function (v) { return v != null && v !== ''; };
+      if (!has(a) && !has(p)) return null;
+      var t = (has(a) ? Number(a) : '–') + (has(p) ? '/' + Number(p) : '');
+      return { text: t, cls: '', title: 'Insulin: ' + (has(a) ? Number(a) + ' units' + (d.am.insulinTime ? ' at ' + d.am.insulinTime : '') : 'no morning shot logged') + (has(p) ? ', evening ' + Number(p) + ' units' : '') };
+    }],
+    ['Ate breakfast', function (d) { var e = d.am && d.am.foodEaten; if (!EAT_SHORT[e]) return null; return { text: EAT_SHORT[e], cls: (e === 'none' || e === 'little' || e === 'half') ? 'flag' : '', title: 'Breakfast eaten: ' + label(EATEN, e) }; }],
+    ['Glucose AM', function (d) { return gluCell(d.am); }],
+    ['Glucose PM', function (d) { return gluCell(d.pm); }],
+    ['Ketones', function (d) {
+      var a = KET_RANK.indexOf((d.am && d.am.ketones) || ''), p = KET_RANK.indexOf((d.pm && d.pm.ketones) || ''); var r = Math.max(a, p); if (r < 1) return null;
+      var k = KET_RANK[r]; return { text: k === 'mod' ? 'Mod' : label(KET, k), cls: k === 'neg' ? '' : 'bad', title: 'Ketones: ' + label(KET, k) };
+    }],
+    ['Thirst', function (d) { var w = worst(d.am && d.am.thirst, d.pm && d.pm.thirst); if (!w) return null; return { text: NID_SHORT[w], cls: w === 'I' ? 'flag' : '', title: 'Thirst: ' + label(NID, w) }; }],
+    ['Urination', function (d) { var w = worst(d.am && d.am.urination, d.pm && d.pm.urination); if (!w) return null; return { text: NID_SHORT[w], cls: w === 'I' ? 'flag' : '', title: 'Urination: ' + label(NID, w) }; }],
+    ['Activity', function (d) { var a = d.am && d.am.activity, p = d.pm && d.pm.activity; var w = (a === 'D' || p === 'D') ? 'D' : worst(a, p); if (!w) return null; return { text: NID_SHORT[w], cls: w === 'D' ? 'flag' : '', title: 'Activity: ' + label(NID, w) }; }],
+    ['Accidents', function (d) { var a = d.accident; if (a !== 'none' && a !== 'sleep' && a !== 'awake') return null; return { text: a === 'none' ? 'None' : (a === 'sleep' ? 'Asleep' : 'Awake'), cls: a === 'none' ? '' : 'flag', title: 'Urine accidents: ' + label(ACC, a) }; }],
+    ['Signs', function (d) { if (d.lowSugar) return { text: 'Low', cls: 'bad', title: 'Wobbly, weak or shaky' }; if (d.vomiting) return { text: 'Vomit', cls: 'flag', title: 'Vomited' }; return null; }]
+  ];
+  function renderHistory() {
+    var t = todayStr(), end = t;
+    if (state.date > t) end = state.date; else if (state.date < addDays(t, -13)) end = state.date;
+    var dates = []; for (var i = 13; i >= 0; i--) dates.push(addDays(end, -i));
+    var days = mergedDays();
+    var thead = $('#hist thead'), tbody = $('#hist tbody'); thead.textContent = ''; tbody.textContent = '';
+    var hr = document.createElement('tr'); hr.appendChild(document.createElement('th'));
+    dates.forEach(function (ds) {
+      var th = document.createElement('th'); th.scope = 'col';
+      if (ds === t) th.className = 'is-today'; if (ds === state.date) th.className += ' is-sel';
+      var b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'Open ' + fmtDay(ds));
+      var dt = parseYmd(ds);
+      var w = document.createElement('span'); w.textContent = dt.toLocaleDateString(undefined, { weekday: 'short' }).slice(0, 2);
+      var n = document.createElement('b'); n.textContent = String(dt.getDate());
+      b.appendChild(w); b.appendChild(n); b.addEventListener('click', function () { goTo(ds); });
+      th.appendChild(b); hr.appendChild(th);
+    });
+    thead.appendChild(hr);
+    ROWS.forEach(function (row) {
+      var tr = document.createElement('tr'); var th = document.createElement('th'); th.scope = 'row'; th.textContent = row[0]; tr.appendChild(th);
+      dates.forEach(function (ds) {
+        var td = document.createElement('td'); var c = days[ds] ? row[1](days[ds]) : null;
+        if (!c) { td.className = 'empty'; } else { td.textContent = c.text; if (c.cls) td.className = c.cls; td.title = c.title; }
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+    var sc = $('.scroll'); if (sc.scrollWidth > sc.clientWidth && !sc.dataset.scrolled) { sc.scrollLeft = sc.scrollWidth; sc.dataset.scrolled = '1'; }
+  }
+  function renderWeights() {
+    var ul = $('#weights'); ul.textContent = '';
+    var keys = Object.keys(state.weights).filter(function (k) { return isDate(k) && isObj(state.weights[k]) && isFinite(Number(state.weights[k].lb)); }).sort();
+    if (!keys.length) { var li = document.createElement('li'); li.className = 'empty-note'; li.textContent = state.loaded ? 'No weigh-ins yet. Add the first one below.' : 'Weigh-ins will be listed here.'; ul.appendChild(li); return; }
+    var first = Number(state.weights[keys[0]].lb);
+    keys.slice().reverse().forEach(function (k) {
+      var lb = Number(state.weights[k].lb); var li = document.createElement('li');
+      var d = document.createElement('span'); d.className = 'w-date'; d.textContent = parseYmd(k).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+      var v = document.createElement('span'); v.className = 'w-lb'; v.textContent = lb.toFixed(1) + ' lb';
+      var delta = document.createElement('span'); delta.className = 'w-delta'; var diff = lb - first;
+      delta.textContent = k === keys[0] ? 'start' : (diff > 0 ? '+' : '') + diff.toFixed(1) + ' lb';
+      var rm = document.createElement('button'); rm.type = 'button'; rm.className = 'btn small ghost'; rm.textContent = 'Remove'; rm.disabled = !state.loaded || state.denied;
+      rm.addEventListener('click', function () {
+        if (rm.dataset.armed) { queue('weights/' + k, null); rebuild(); pump(); }
+        else { rm.dataset.armed = '1'; rm.textContent = 'Tap again to remove'; setTimeout(function () { delete rm.dataset.armed; rm.textContent = 'Remove'; }, 4000); }
+      });
+      li.appendChild(d); li.appendChild(v); li.appendChild(delta); li.appendChild(rm); ul.appendChild(li);
+    });
+  }
+  function refreshDerived() { renderPmInsulin(); renderAlerts(); renderHistory(); }
+  function applyLock() {
+    var on = state.open && state.loaded && !state.denied;
+    $('#lock').disabled = !on; $('#lock-w').disabled = !on; $('#plan-edit').disabled = !on;
+    $('#export-btn').disabled = !on; $('#import-file').disabled = !on;
+  }
+  function renderAll() { renderForm(); renderDateBar(); renderPlan(); refreshDerived(); renderWeights(); applyLock(); refreshStatus(); }
+  function goTo(ds) {
+    if (!isDate(ds) || ds === state.date) return;
+    flushDraft(); state.date = ds; state.showPmInsulin = false; state.dirty = { am: false, pm: false, day: false };
+    state.draft = blankDay(); if (document.activeElement && document.activeElement.blur && document.activeElement.dataset && document.activeElement.dataset.path) document.activeElement.blur();
+    rebuild();
+  }
+
+  /* ---------- events ---------- */
+  var lock = $('#lock');
+  lock.addEventListener('click', function (e) {
+    var el = e.target;
+    if (el.matches && el.matches('input[type="radio"][data-path]')) {
+      var cur = getPath(state.draft, el.dataset.path);
+      if (cur != null && String(cur) === el.value) { el.checked = false; setPath(state.draft, el.dataset.path, ''); }
+      else { setPath(state.draft, el.dataset.path, el.value); }
+      markDirty(el.dataset.path); refreshDerived(); return;
+    }
+    var nowBtn = el.closest && el.closest('[data-now]');
+    if (nowBtn) { var inp = document.getElementById(nowBtn.dataset.now); inp.value = nowHM(); setPath(state.draft, inp.dataset.path, inp.value); markDirty(inp.dataset.path); refreshDerived(); return; }
+    var quick = el.closest && el.closest('[data-quick]');
+    if (quick) {
+      var p = quick.dataset.quick, dose = planDose(); if (dose == null) return;
+      setPath(state.draft, p + '.insulinTime', nowHM()); setPath(state.draft, p + '.insulinUnits', dose);
+      renderForm(); markDirty(p + '.insulinTime'); refreshDerived(); return;
+    }
+    if (el.id === 'pm-insulin-toggle') { state.showPmInsulin = true; renderPmInsulin(); }
+  });
+  function onField(e) {
+    var el = e.target; if (!el.dataset || !el.dataset.path || el.type === 'radio') return;
+    var v;
+    if (el.type === 'checkbox') v = el.checked;
+    else if (el.type === 'number') v = el.value === '' ? '' : Number(el.value);
+    else v = el.value;
+    setPath(state.draft, el.dataset.path, v); markDirty(el.dataset.path); refreshDerived();
+  }
+  lock.addEventListener('input', onField); lock.addEventListener('change', onField);
+  $('#prev-day').addEventListener('click', function () { goTo(addDays(state.date, -1)); });
+  $('#next-day').addEventListener('click', function () { goTo(addDays(state.date, 1)); });
+  $('#go-today').addEventListener('click', function () { goTo(todayStr()); });
+  $('#date-pick').addEventListener('change', function (e) { if (isDate(e.target.value)) goTo(e.target.value); });
+  window.addEventListener('pagehide', function () { flushDraft(); });
+  window.addEventListener('online', function () { if (state.open && !state.denied) { pump(); poll(); } });
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'hidden') { flushDraft(); return; }
+    if (state.open && !state.denied) { pump(); poll(); }
+  });
+
+  $('#plan-edit').addEventListener('click', function () {
+    $('#plan-pet').value = state.plan.petName; $('#plan-insulin').value = state.plan.insulin;
+    $('#plan-dose').value = planDose() == null ? '' : planDose(); $('#plan-shots').value = state.plan.shots === 2 ? '2' : '1';
+    $('#plan-vet').value = state.plan.vetName; $('#plan-phone').value = state.plan.vetPhone;
+    $('#plan-form').hidden = false; $('#plan-edit').hidden = true; $('#plan-dose').focus();
+  });
+  $('#plan-cancel').addEventListener('click', function () { $('#plan-form').hidden = true; $('#plan-edit').hidden = false; });
+  $('#plan-form').addEventListener('submit', function (e) {
+    e.preventDefault(); if (!state.loaded || state.denied) return;
+    var dv = $('#plan-dose').value;
+    var next = normPlan({ petName: $('#plan-pet').value.trim(), insulin: $('#plan-insulin').value.trim(), dose: dv === '' ? null : Number(dv), shots: Number($('#plan-shots').value), vetName: $('#plan-vet').value.trim(), vetPhone: $('#plan-phone').value.trim() });
+    next.updatedAt = new Date().toISOString();
+    $('#plan-form').hidden = true; $('#plan-edit').hidden = false;
+    queue('plan', next); rebuild(); pump();
+  });
+  $('#weight-form').addEventListener('submit', function (e) {
+    e.preventDefault(); if (!state.loaded || state.denied) return;
+    var ds = $('#w-date').value, lb = Number($('#w-lb').value);
+    if (!isDate(ds) || !isFinite(lb) || lb <= 0) return;
+    $('#w-lb').value = '';
+    queue('weights/' + ds, { date: ds, lb: Math.round(lb * 10) / 10, updatedAt: new Date().toISOString() }); rebuild(); pump();
+  });
+
+  /* ---------- backup, import, lock ---------- */
+  $('#export-btn').addEventListener('click', function () {
+    flushDraft();
+    var days = {}; Object.keys(state.days).sort().forEach(function (k) { days[k] = state.days[k]; });
+    var data = { format: 'diabetes-log-backup', version: 1, exportedAt: new Date().toISOString(), plan: state.plan, days: days, weights: state.weights };
+    var url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+    var a = document.createElement('a'); a.href = url; a.download = 'diabetes-log-backup-' + todayStr() + '.json';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+    $('#export-msg').textContent = 'Saved to your downloads. Keep it somewhere private.';
+  });
+  var pendingImport = null;
+  function resetImport(msg) { pendingImport = null; $('#import-confirm').hidden = true; $('#import-file').value = ''; $('#import-msg').textContent = msg || ''; }
+  $('#import-file').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0]; if (!f) return;
+    var reader = new FileReader();
+    reader.onerror = function () { resetImport("That file couldn't be read."); };
+    reader.onload = function () {
+      var data; try { data = JSON.parse(String(reader.result)); } catch (err) { resetImport("That file isn't a log backup."); return; }
+      if (!isObj(data) || (!isObj(data.days) && !isObj(data.weights) && !isObj(data.plan))) { resetImport("That file isn't a log backup."); return; }
+      var days = {}, weights = {};
+      if (isObj(data.days)) Object.keys(data.days).forEach(function (k) { if (isDate(k) && isObj(data.days[k])) days[k] = data.days[k]; });
+      if (isObj(data.weights)) Object.keys(data.weights).forEach(function (k) { if (isDate(k) && isObj(data.weights[k]) && isFinite(Number(data.weights[k].lb))) weights[k] = data.weights[k]; });
+      var nd = Object.keys(days).length, nw = Object.keys(weights).length, hasPlan = isObj(data.plan);
+      if (!nd && !nw && !hasPlan) { resetImport('That file has no entries in it.'); return; }
+      pendingImport = { days: days, weights: weights, plan: hasPlan ? data.plan : null };
+      var bits = []; if (nd) bits.push(nd + (nd === 1 ? ' day' : ' days')); if (nw) bits.push(nw + (nw === 1 ? ' weigh-in' : ' weigh-ins')); if (hasPlan) bits.push('the insulin plan');
+      $('#import-summary').textContent = 'Found ' + bits.join(', ') + '.'; $('#import-confirm').hidden = false; $('#import-msg').textContent = '';
+    };
+    reader.readAsText(f);
+  });
+  $('#import-cancel').addEventListener('click', function () { resetImport(''); });
+  $('#import-go').addEventListener('click', function () {
+    if (!pendingImport || !state.loaded || state.denied) return;
+    var imp = pendingImport;
+    Object.keys(imp.days).forEach(function (k) {
+      var d = blankDay(), src = imp.days[k];
+      PARTS.forEach(function (part) { setPart(d, part, clone(getPart(src, part))); });
+      PARTS.forEach(function (part) { queue('days/' + k + '/' + part, getPart(d, part)); if (k === state.date) state.dirty[part] = false; });
+    });
+    Object.keys(imp.weights).forEach(function (k) { queue('weights/' + k, { date: k, lb: Math.round(Number(imp.weights[k].lb) * 10) / 10, updatedAt: new Date().toISOString() }); });
+    if (imp.plan) { var p = normPlan(imp.plan); p.updatedAt = new Date().toISOString(); queue('plan', p); }
+    resetImport('Imported. The entries are being saved now.');
+    rebuild(); pump();
+  });
+  $('#lock-device').addEventListener('click', function () { flushDraft(); forget(); stopPoll(); setTimeout(function () { location.reload(); }, 400); });
+
+  $('#config-copy2').addEventListener('click', function () { copyFrom($('#config-again'), this); });
+
+  /* ---------- start ---------- */
+  $('#w-date').value = todayStr();
+  $('#setup-repo').value = CFG_REPO;
+  var saved = remembered();
+  var useRepo = CFG_OK ? CFG_REPO : (saved ? saved.r : ''), useAccess = CFG_OK ? CFG_ACCESS : (saved ? saved.a : '');
+  function showGate() { if (!CFG_OK) { $('#gate-config').hidden = false; $('#unlock-form').hidden = true; $('#setup').open = true; } }
+  if (saved && cleanRepo(saved.r) && saved.r.toLowerCase() === useRepo.toLowerCase() && window.crypto && crypto.subtle) {
+    var btn = $('#unlock-btn'); busy(true, btn, 'Opening');
+    var raw; try { raw = unb64(saved.k); } catch (e) { raw = null; }
+    if (!raw) { forget(); busy(false, btn); showGate(); }
+    else openWith(useRepo, raw, useAccess, true).then(function () { busy(false, btn); }, function (err) {
+      busy(false, btn);
+      if (err && err.code === 'wrong') { forget(); resetSession(); showGate(); setMsg($('#gate-msg'), 'The passcode has changed. Enter the current one.', 'error'); }
+      else if (err && err.status) { resetSession(); showGate(); setMsg($('#gate-msg'), explain(err, false), 'error'); }
+      else if (state.key) { session = { repo: useRepo, access: useAccess }; state.unpublished = !CFG_OK; enterApp(); }
+      else showGate();
+    });
+  } else showGate();
+})();
+</script>
+</body>
+</html>
