@@ -202,6 +202,76 @@ textarea.code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, mono
 .stack > .field { flex: 0 0 auto; }
 textarea.code { word-break: break-all; }
 #config-text, #config-again { white-space: pre-wrap; min-height: 150px; }
+/* Redesign: graph on top, collapsed logging sections */
+.top { padding-block: 12px 10px; }
+.row-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.range { display: flex; flex-wrap: wrap; gap: 6px; }
+.range .btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.graph-card { gap: 12px; }
+.graph-card .card-head { flex-wrap: wrap; row-gap: 2px; }
+.graph-card .card-head h2 { white-space: nowrap; }
+.graph-exports { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 420px; }
+.graph-exports .btn { width: 100%; padding-left: 8px; padding-right: 8px; }
+#graph-export-msg:empty { display: none; }
+.graph-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.pager { display: flex; gap: 6px; }
+.pager[hidden] { display: none; }
+.bg-stats { font-weight: 500; min-height: 1.45em; }
+.chart { position: relative; display: flex; width: 100%; min-width: 0; border-radius: 10px; -webkit-user-select: none; user-select: none; }
+.chart-axis { flex: none; }
+.chart-scroll { flex: 1 1 0; min-width: 0; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; scrollbar-width: thin; cursor: grab; }
+.chart-scroll.dragging { cursor: grabbing; }
+.chart svg { display: block; }
+.chart-empty { position: absolute; inset: 0 0 28px 38px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 16px; color: var(--muted); }
+.chart .g-band { fill: var(--accent); opacity: 0.12; }
+.chart .g-grid { stroke: var(--line); stroke-width: 1; shape-rendering: crispEdges; }
+.chart .g-base { stroke: var(--muted); stroke-width: 1; shape-rendering: crispEdges; }
+.chart .g-cross { stroke: var(--muted); stroke-width: 1; shape-rendering: crispEdges; }
+.chart .g-tick { fill: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.chart .g-tick.g-today { fill: var(--ink); font-weight: 600; }
+.chart .g-line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.chart .g-dot { fill: var(--accent); stroke: var(--surface); stroke-width: 2; transform-box: fill-box; transform-origin: center; }
+.chart .g-dot.sel { transform: scale(1.4); }
+.chart .g-label { fill: var(--ink); font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
+.chart .g-label.strong { font-size: 14px; font-weight: 700; }
+.g-tip { position: absolute; z-index: 2; pointer-events: none; display: flex; flex-direction: column; gap: 1px; padding: 7px 10px; border-radius: 10px; background: var(--ink); color: var(--bg); font-size: 0.8rem; white-space: nowrap; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18); }
+.g-tip strong { font-size: 0.95rem; }
+details.sec > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; list-style: none; min-height: 30px; }
+details.sec > summary::-webkit-details-marker { display: none; }
+details.sec > summary::before { content: "+"; flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); display: inline-flex; align-items: center; justify-content: center; font-family: var(--font-body); font-weight: 600; font-size: 1.1rem; line-height: 1; align-self: center; }
+details.sec[open] > summary::before { content: "\2212"; }
+.sec-title { font-size: 1.15rem; }
+.sec-last { font-family: var(--font-body); font-weight: 400; font-size: 0.85rem; color: var(--muted); margin-left: auto; text-align: right; }
+details.sec[open] > summary { margin-bottom: 14px; }
+.sec-body { display: flex; flex-direction: column; gap: 14px; }
+.entry-form { display: flex; flex-direction: column; gap: 12px; }
+.entry-form > .field { flex: none; }
+.field.bg { max-width: 220px; }
+.field.bg input { font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; min-height: 52px; font-variant-numeric: tabular-nums; }
+.when-other { margin-top: 8px; }
+.form-msg { font-weight: 500; }
+.form-msg[data-kind="error"] { color: var(--crit); }
+.form-msg[data-kind="ok"] { color: var(--accent); }
+.form-warn { padding: 10px 12px; border-radius: 10px; background: var(--warn-soft); border: 1px solid var(--warn); }
+.list-head { padding-top: 14px; border-top: 1px solid var(--line); }
+.entries { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.entries li.entry { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 12px; padding: 8px 0; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.entries li.entry:first-child { border-top: 0; }
+.entries .e-when { grid-column: 1; grid-row: 1; color: var(--muted); font-size: 0.85rem; }
+.entries .e-what { grid-column: 1; grid-row: 2; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.entries li.entry .btn { grid-column: 2; grid-row: 1 / span 2; }
+.entries li.k-note .e-what, .entries li.k-signs .e-what { font-weight: 400; white-space: pre-wrap; grid-column: 1 / span 2; padding-top: 4px; }
+.entries li.k-note .btn, .entries li.k-signs .btn { grid-row: 1; }
+@media (min-width: 620px) {
+  .entries li.k-bg, .entries li.k-meal, .entries li.k-ins, .entries li.k-strip { grid-template-columns: 190px minmax(0, 1fr) auto; }
+  .entries li.k-bg .e-when, .entries li.k-meal .e-when, .entries li.k-ins .e-when, .entries li.k-strip .e-when { font-size: inherit; }
+  .entries li.k-bg .e-what, .entries li.k-meal .e-what, .entries li.k-ins .e-what, .entries li.k-strip .e-what { grid-column: 2; grid-row: 1; }
+  .entries li.k-bg .btn, .entries li.k-meal .btn, .entries li.k-ins .btn, .entries li.k-strip .btn { grid-column: 3; grid-row: 1; }
+}
+.entries li.more { padding-top: 8px; }
+.sec-body .group:first-child { border-top: 0; padding-top: 0; }
+#tools details { border-top: 1px solid var(--line); padding-top: 14px; }
+#tools details summary { font-size: 1rem; }
 </style>
 </head>
 <body>
@@ -253,70 +323,71 @@ textarea.code { word-break: break-all; }
       <h1 id="app-title">Diabetes Log</h1>
       <span class="status" id="status" role="status" data-kind="busy">Loading saved entries</span>
     </div>
-    <div class="datebar">
-      <button type="button" class="icon-btn" id="prev-day" aria-label="Previous day">&#8249;</button>
-      <button type="button" class="icon-btn" id="next-day" aria-label="Next day">&#8250;</button>
-      <span class="day-name" id="day-name"></span>
-      <button type="button" class="btn small" id="go-today">Today</button>
-      <input type="date" id="date-pick" aria-label="Jump to a date">
-    </div>
   </header>
 
   <div class="alerts" id="alerts" aria-live="polite"></div>
 
-  <section class="card plan" aria-label="Current insulin plan">
-    <p class="plan-text" id="plan-text">Insulin plan loading</p>
-    <button type="button" class="btn small ghost" id="plan-edit">Change plan</button>
-    <form class="plan-form" id="plan-form" hidden>
-      <div class="field wide"><label for="plan-pet">Pet's name</label><input type="text" id="plan-pet" autocomplete="off" maxlength="40"></div>
-      <div class="field wide"><label for="plan-insulin">Insulin</label><input type="text" id="plan-insulin" autocomplete="off" maxlength="40"></div>
-      <div class="field narrow"><label for="plan-dose">Units per shot</label><input type="number" id="plan-dose" min="0" max="40" step="0.5" inputmode="decimal"></div>
-      <div class="field wide"><label for="plan-shots">Schedule</label><select id="plan-shots"><option value="1">Once a day, with breakfast</option><option value="2">Twice a day, with each meal</option></select></div>
-      <div class="field wide"><label for="plan-vet">Vet's name</label><input type="text" id="plan-vet" autocomplete="off" maxlength="80"></div>
-      <div class="field wide"><label for="plan-phone">Vet's phone</label><input type="tel" id="plan-phone" autocomplete="off" maxlength="30"></div>
-      <button type="submit" class="btn primary">Save plan</button>
-      <button type="button" class="btn ghost" id="plan-cancel">Cancel</button>
-    </form>
+  <section class="card graph-card" aria-labelledby="h-graph">
+    <div class="card-head"><h2 id="h-graph">Blood glucose</h2><span class="hint" id="bg-latest"></span></div>
+    <div class="graph-bar">
+      <div class="range" id="bg-range" role="group" aria-label="Days shown at once"></div>
+      <div class="pager" id="bg-pager">
+        <button type="button" class="btn small" id="bg-earlier">&#8249; Earlier</button>
+        <button type="button" class="btn small" id="bg-newest">Latest &#8250;</button>
+      </div>
+    </div>
+    <div class="chart" id="bg-chart" tabindex="0" role="img" aria-label="Line graph of blood glucose readings over time. Swipe or use the Earlier button to go back in time. Every reading is also listed under Blood glucose reading below.">
+      <div class="chart-axis" id="bg-axis"></div>
+      <div class="chart-scroll" id="bg-scroll"></div>
+      <div class="g-tip" id="bg-tip" hidden></div>
+      <p class="chart-empty" id="bg-empty" hidden></p>
+    </div>
+    <p class="bg-stats" id="bg-stats"></p>
+    <div class="graph-exports">
+      <button type="button" class="btn" id="csv-btn" title="Download every blood glucose reading as a spreadsheet file for Excel">Export CSV</button>
+      <button type="button" class="btn" id="pdf-btn" title="Download a one-page PDF graph of the past 7 days">7-day PDF</button>
+    </div>
+    <p class="muted form-msg" id="graph-export-msg" role="status"></p>
+    <p class="foot" id="graph-msg">Swipe the graph sideways to go back in time. Tap a point to see its reading. "Export CSV" saves every reading as a file for Excel, and "7-day PDF" saves a one-page graph of the past week. The shaded band is the usual goal for a diabetic dog, 80 to 250 mg/dL. The vet decides on any dose change.</p>
   </section>
 
   <fieldset class="lock" id="lock" disabled>
-    <div class="periods" id="periods"></div>
-
-    <section class="card" aria-labelledby="h-day">
-      <div class="card-head"><h2 id="h-day">Whole day</h2></div>
-      <div class="group" id="day-group"></div>
-      <div class="group">
-        <div class="field"><label for="notes">Notes (snacks, activity, anything unusual)</label><textarea id="notes" data-path="notes"></textarea></div>
+    <details class="card sec" id="sec-bg">
+      <summary><span class="sec-title">Blood glucose reading</span><span class="sec-last" id="last-bg"></span></summary>
+      <div class="sec-body" id="body-bg"></div>
+    </details>
+    <details class="card sec" id="sec-meal">
+      <summary><span class="sec-title">Meal</span><span class="sec-last" id="last-meal"></span></summary>
+      <div class="sec-body" id="body-meal"></div>
+    </details>
+    <details class="card sec" id="sec-ins">
+      <summary><span class="sec-title">Insulin injection</span><span class="sec-last" id="last-ins"></span></summary>
+      <div class="sec-body" id="body-ins"></div>
+    </details>
+    <details class="card sec" id="sec-strip">
+      <summary><span class="sec-title">Urine test strip</span><span class="sec-last" id="last-strip"></span></summary>
+      <div class="sec-body" id="body-strip"></div>
+    </details>
+    <details class="card sec" id="sec-note">
+      <summary><span class="sec-title">Notes</span><span class="sec-last" id="last-note"></span></summary>
+      <div class="sec-body" id="body-note"></div>
+    </details>
+    <details class="card sec" id="sec-more">
+      <summary><span class="sec-title">Weight and symptoms</span><span class="sec-last" id="last-more"></span></summary>
+      <div class="sec-body">
+        <div class="group">
+          <h3>Weigh-in</h3>
+          <ul class="weights" id="weights"><li class="empty-note">Weigh-ins will be listed here.</li></ul>
+          <form class="fields" id="weight-form">
+            <div class="field"><label for="w-date">Date</label><input type="date" id="w-date" required></div>
+            <div class="field narrow"><label for="w-lb">Pounds</label><input type="number" id="w-lb" min="1" max="60" step="0.1" inputmode="decimal" required></div>
+            <div class="field narrow"><label>&nbsp;</label><button type="submit" class="btn primary">Add</button></div>
+          </form>
+        </div>
+        <div class="group" id="body-signs"></div>
       </div>
-    </section>
+    </details>
   </fieldset>
-
-  <section class="card" aria-labelledby="h-hist">
-    <div class="card-head"><h2 id="h-hist">Last 14 days</h2><span class="hint">Tap a day to open it</span></div>
-    <div class="scroll"><table class="hist" id="hist"><thead></thead><tbody></tbody></table></div>
-    <div class="legend" aria-hidden="true">
-      <span>Urine glucose:</span>
-      <span class="sw"><i style="box-shadow: inset 0 0 0 2px var(--warn)"></i>Neg</span>
-      <span class="sw"><i style="background: var(--seq-1)"></i>Trace</span>
-      <span class="sw"><i style="background: var(--seq-2)"></i>1+</span>
-      <span class="sw"><i style="background: var(--seq-3)"></i>2+</span>
-      <span class="sw"><i style="background: var(--seq-4)"></i>3+</span>
-      <span class="sw"><i style="background: var(--seq-5)"></i>4+</span>
-      <span class="sw"><i style="background: var(--crit)"></i>Needs a call</span>
-    </div>
-  </section>
-
-  <section class="card" aria-labelledby="h-weight">
-    <div class="card-head"><h2 id="h-weight">Weekly weigh-in</h2></div>
-    <ul class="weights" id="weights"><li class="empty-note">Weigh-ins will be listed here.</li></ul>
-    <fieldset class="lock" id="lock-w" disabled>
-      <form class="fields" id="weight-form">
-        <div class="field"><label for="w-date">Date</label><input type="date" id="w-date" required></div>
-        <div class="field narrow"><label for="w-lb">Pounds</label><input type="number" id="w-lb" min="1" max="60" step="0.1" inputmode="decimal" required></div>
-        <div class="field narrow"><label>&nbsp;</label><button type="submit" class="btn primary">Add</button></div>
-      </form>
-    </fieldset>
-  </section>
 
   <details class="card">
     <summary>If something looks wrong</summary>
@@ -331,30 +402,41 @@ textarea.code { word-break: break-all; }
     <p class="foot" style="margin-top:10px">Taken from the vet's discharge handouts. The vet's instructions always come first.</p>
   </details>
 
-  <details class="card" id="tools">
-    <summary>Backup and this device</summary>
-    <div class="tools">
-      <div class="tool">
-        <p>Save a copy of every entry to this device. Worth doing before a vet visit or every few weeks.</p>
-        <div class="row"><button type="button" class="btn" id="export-btn">Download a backup</button><span class="muted" id="export-msg"></span></div>
+  <section class="card" id="tools" aria-labelledby="h-backup">
+    <div class="card-head"><h2 id="h-backup">Backup</h2></div>
+    <p>Save a copy of everything ever entered in this log to this device: readings, meals, injections, strips, notes and weights. Worth doing before a vet visit or every few weeks.</p>
+    <div class="row-btns"><button type="button" class="btn primary" id="export-btn">Back up all data now</button><span class="muted" id="export-msg"></span></div>
+    <details id="settings">
+      <summary>Restore a backup, pet details and this device</summary>
+      <div class="tools">
+        <div class="tool">
+          <p>Bring in entries from a backup file. Entries in the file replace the same entries here.</p>
+          <div class="row"><input type="file" id="import-file" accept=".json,application/json" aria-label="Choose a backup file"></div>
+          <div class="row" id="import-confirm" hidden><span id="import-summary"></span><button type="button" class="btn primary" id="import-go">Import</button><button type="button" class="btn ghost" id="import-cancel">Cancel</button></div>
+          <p class="muted" id="import-msg"></p>
+        </div>
+        <div class="tool">
+          <p>Pet and vet details. The name goes in the title and on exports. The phone number shows under "If something looks wrong".</p>
+          <form class="plan-form" id="plan-form">
+            <div class="field wide"><label for="plan-pet">Pet's name</label><input type="text" id="plan-pet" autocomplete="off" maxlength="40"></div>
+            <div class="field wide"><label for="plan-insulin">Insulin</label><input type="text" id="plan-insulin" autocomplete="off" maxlength="40"></div>
+            <div class="field wide"><label for="plan-vet">Vet's name</label><input type="text" id="plan-vet" autocomplete="off" maxlength="80"></div>
+            <div class="field wide"><label for="plan-phone">Vet's phone</label><input type="tel" id="plan-phone" autocomplete="off" maxlength="30"></div>
+            <div class="row"><button type="submit" class="btn" id="plan-save">Save details</button><span class="muted" id="plan-msg"></span></div>
+          </form>
+        </div>
+        <div class="tool" id="config-tool" hidden>
+          <p>Setup text for config.js. Paste it over everything in config.js on GitHub so other devices can open the log.</p>
+          <div class="field"><label for="config-again">Text for config.js</label><textarea class="code" id="config-again" readonly></textarea></div>
+          <div class="row"><button type="button" class="btn" id="config-copy2">Copy the text</button></div>
+        </div>
+        <div class="tool">
+          <p>Forget the passcode on this device. The next visit will ask for it again.</p>
+          <div class="row"><button type="button" class="btn" id="lock-device">Lock this device</button></div>
+        </div>
       </div>
-      <div class="tool">
-        <p>Bring in entries from a backup file. Entries in the file replace entries here for the same dates.</p>
-        <div class="row"><input type="file" id="import-file" accept=".json,application/json" aria-label="Choose a backup file"></div>
-        <div class="row" id="import-confirm" hidden><span id="import-summary"></span><button type="button" class="btn primary" id="import-go">Import</button><button type="button" class="btn ghost" id="import-cancel">Cancel</button></div>
-        <p class="muted" id="import-msg"></p>
-      </div>
-      <div class="tool" id="config-tool" hidden>
-        <p>Setup text for config.js. Paste it over everything in config.js on GitHub so other devices can open the log.</p>
-        <div class="field"><label for="config-again">Text for config.js</label><textarea class="code" id="config-again" readonly></textarea></div>
-        <div class="row"><button type="button" class="btn" id="config-copy2">Copy the text</button></div>
-      </div>
-      <div class="tool">
-        <p>Forget the passcode on this device. The next visit will ask for it again.</p>
-        <div class="row"><button type="button" class="btn" id="lock-device">Lock this device</button></div>
-      </div>
-    </div>
-  </details>
+    </details>
+  </section>
 
   <p class="foot">Entries save automatically and reach every other device that has the passcode within about a minute. They are scrambled with the passcode before they leave this device.</p>
 </div>
@@ -374,6 +456,12 @@ textarea.code { word-break: break-all; }
   var clone = function (o) { return JSON.parse(JSON.stringify(o)); };
   var isDate = function (s) { return /^\d{4}-\d{2}-\d{2}$/.test(String(s)); };
   var isObj = function (o) { return !!o && typeof o === 'object' && !Array.isArray(o); };
+  var isHM = function (s) { return /^([01]\d|2[0-3]):[0-5]\d$/.test(String(s)); };
+  /* A blood glucose reading in mg/dL, or null when the field is empty or not a sensible number. */
+  var bgVal = function (v) { if (v == null || v === '') return null; var n = Number(v); return (isFinite(n) && n > 0 && n <= 2000) ? n : null; };
+  var BG_LOW = 60, BG_LOWISH = 80, BG_GOAL = [80, 250], BG_MORE_MAX = 8;
+  /* Extra readings for a half day (midday checks, curve days): a list of { v: mg/dL, t: "HH:MM" }. */
+  var bgMore = function (x) { return (isObj(x) && Array.isArray(x.bgMore)) ? x.bgMore.filter(isObj).slice(0, BG_MORE_MAX) : []; };
 
   var EATEN = [['all', 'All'], ['most', 'Most'], ['half', 'Half'], ['little', 'A little'], ['none', 'None']];
   var GLU = [['neg', 'Neg'], ['trace', 'Trace'], ['1', '1+'], ['2', '2+'], ['3', '3+'], ['4', '4+']];
@@ -419,12 +507,10 @@ textarea.code { word-break: break-all; }
     v = isObj(v) ? v : {};
     d.accident = str(v.accident, 20); d.vomiting = !!v.vomiting; d.lowSugar = !!v.lowSugar; d.notes = str(v.notes, 4000);
   }
-  var partOf = function (path) { var h = path.split('.')[0]; return (h === 'am' || h === 'pm') ? h : 'day'; };
 
   var state = {
     repo: null, token: null, key: null, open: false, loaded: false, denied: false, publicRepo: false, problem: '', unpublished: false,
-    cache: {}, days: {}, weights: {}, plan: blankPlan(),
-    date: todayStr(), draft: blankDay(), dirty: { am: false, pm: false, day: false }, showPmInsulin: false
+    cache: {}, days: {}, stored: {}, events: [], weights: {}, plan: blankPlan(), range: '7'
   };
   var files = {};
 
@@ -604,46 +690,19 @@ textarea.code { word-break: break-all; }
       .then(function () { busy(false, btn); $('#new-pass').value = ''; $('#new-pass2').value = ''; }, function (err) { busy(false, btn); setMsg(msg, explain(err, true), 'error'); });
   });
 
-  /* ---------- build the form ---------- */
-  function seg(path, legend, opts) {
-    var name = path.replace('.', '-');
-    return '<fieldset class="seg"><legend>' + legend + '</legend><div class="seg-row">' + opts.map(function (o) {
-      return '<label class="pill"><input type="radio" name="' + name + '" id="' + name + '-' + o[0] + '" value="' + o[0] + '" data-path="' + path + '"><span>' + o[1] + '</span></label>';
-    }).join('') + '</div></fieldset>';
-  }
-  function timeField(path, text) {
-    var id = path.replace('.', '-');
-    return '<div class="field time"><label for="' + id + '">' + text + '</label><div class="with-btn"><input type="time" id="' + id + '" data-path="' + path + '"><button type="button" class="btn small" data-now="' + id + '">Now</button></div></div>';
-  }
-  function periodCard(p, title, hint) {
-    return '<section class="card" id="card-' + p + '" aria-labelledby="h-' + p + '">' +
-      '<div class="card-head"><h2 id="h-' + p + '">' + title + '</h2><span class="hint">' + hint + '</span></div>' +
-      '<div class="group"><h3>Food</h3><div class="fields">' + timeField(p + '.foodTime', 'Time fed') +
-        '<div class="field amount"><label for="' + p + '-foodGiven">Amount given</label><input type="text" id="' + p + '-foodGiven" data-path="' + p + '.foodGiven" placeholder="cups" autocomplete="off"></div></div>' +
-        seg(p + '.foodEaten', 'How much she ate', EATEN) + '</div>' +
-      '<div class="group" id="' + p + '-insulin"><h3>Insulin</h3>' +
-        '<div><button type="button" class="btn primary" data-quick="' + p + '">Gave the dose now</button></div>' +
-        '<div class="fields">' + timeField(p + '.insulinTime', 'Time given') +
-        '<div class="field narrow"><label for="' + p + '-insulinUnits">Units</label><input type="number" id="' + p + '-insulinUnits" data-path="' + p + '.insulinUnits" min="0" max="40" step="0.5" inputmode="decimal"></div>' +
-        '<div class="field"><label for="' + p + '-insulinSite">Where</label><select id="' + p + '-insulinSite" data-path="' + p + '.insulinSite"><option value=""></option>' +
-          SITES.map(function (s) { return '<option>' + s + '</option>'; }).join('') + '</select></div></div></div>' +
-      (p === 'pm' ? '<div class="group" id="pm-insulin-add"><div><button type="button" class="btn small ghost" id="pm-insulin-toggle">Log an evening shot</button></div></div>' : '') +
-      '<div class="group"><h3>Urine strip</h3><div class="fields">' + timeField(p + '.stripTime', 'Time tested') + '</div>' +
-        seg(p + '.glucose', 'Glucose', GLU) + seg(p + '.ketones', 'Ketones', KET) + '</div>' +
-      '<div class="group"><h3>How she seems</h3>' + seg(p + '.thirst', 'Thirst', NID) + seg(p + '.urination', 'Urination', NID) + seg(p + '.activity', 'Activity', NID) + '</div>' +
-      '</section>';
-  }
-  $('#periods').innerHTML = periodCard('am', 'Morning', 'Breakfast and insulin') + periodCard('pm', 'Evening', 'Second meal');
-  $('#day-group').innerHTML = seg('accident', 'Urine accidents', ACC) +
-    '<div class="checks"><label class="check"><input type="checkbox" id="vomiting" data-path="vomiting">Vomited</label>' +
-    '<label class="check"><input type="checkbox" id="lowSugar" data-path="lowSugar">Wobbly, weak or shaky</label></div>';
-
-  function getPath(obj, path) { var parts = path.split('.'); var o = obj; for (var i = 0; i < parts.length; i++) { if (o == null) return undefined; o = o[parts[i]]; } return o; }
-  function setPath(obj, path, val) { var parts = path.split('.'); var o = obj; for (var i = 0; i < parts.length - 1; i++) { if (!isObj(o[parts[i]])) o[parts[i]] = {}; o = o[parts[i]]; } o[parts[parts.length - 1]] = val; }
+  /* ---------- small formatters ---------- */
+  var pad2 = pad;
+  function fmtTime(hm) { var d = new Date(2000, 0, 1, Number(hm.slice(0, 2)), Number(hm.slice(3, 5))); return d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }).replace(/[\u202f\u00a0]/g, ' '); }
+  function fmtShortDay(ds) { return parseYmd(ds).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }); }
+  function fmtLongDay(ds) { return parseYmd(ds).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }); }
+  function fmtRelDay(ds) { var t = todayStr(); return ds === t ? 'today' : (ds === addDays(t, -1) ? 'yesterday' : fmtShortDay(ds)); }
+  function fmtWhen(ev, rel) { return (rel ? fmtRelDay(ev.date) : fmtShortDay(ev.date)) + (ev.time ? (rel ? ' ' : ', ') + fmtTime(ev.time) : ''); }
+  function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+  function tsOf(ds, hm) { var d = parseYmd(ds); d.setHours(Number(hm.slice(0, 2)), Number(hm.slice(3, 5)), 0, 0); return d.getTime(); }
+  function has(v) { return v != null && v !== ''; }
 
   /* ---------- saving: an outbox, one save at a time, kept until it succeeds ---------- */
-  var outbox = {}, pumping = false, failed = false, retryTimer = null, saveTimer = null, slow = false, slowTimer = null, pollDown = false, conflicts = 0;
-  var anyDirty = function () { return PARTS.some(function (p) { return state.dirty[p]; }); };
+  var outbox = {}, pumping = false, failed = false, retryTimer = null, slow = false, slowTimer = null, pollDown = false, conflicts = 0;
   function setStatus(kind, text, retry) {
     var el = $('#status'); el.dataset.kind = kind; el.textContent = text;
     if (retry) { var b = document.createElement('button'); b.type = 'button'; b.className = 'btn small'; b.textContent = 'Try again'; b.addEventListener('click', function () { pump(); }); el.appendChild(b); }
@@ -654,7 +713,7 @@ textarea.code { word-break: break-all; }
     if (state.denied) { setStatus('error', 'The access key stopped working.'); return; }
     if (!state.loaded) { setStatus('busy', slow ? "Can't reach the saved entries yet. Still trying." : 'Loading saved entries'); return; }
     if (failed && n) { setStatus('error', 'Not saved yet. Still trying.', true); return; }
-    if (n || anyDirty()) { setStatus('busy', 'Saving'); return; }
+    if (n) { setStatus('busy', 'Saving'); return; }
     if (pollDown) { setStatus('busy', 'Reconnecting'); return; }
     setStatus('saved', 'All changes saved');
   }
@@ -695,20 +754,11 @@ textarea.code { word-break: break-all; }
     });
   }
   function queue(path, v) { outbox[path] = { v: v }; }
-  function markDirty(path) { state.dirty[partOf(path)] = true; clearTimeout(saveTimer); saveTimer = setTimeout(flushDraft, 900); refreshStatus(); }
-  function flushDraft() {
-    clearTimeout(saveTimer);
-    if (!state.open || !state.loaded) return;
-    var date = state.date, any = false;
-    PARTS.forEach(function (part) {
-      if (!state.dirty[part]) return;
-      state.dirty[part] = false; any = true; queue('days/' + date + '/' + part, clone(getPart(state.draft, part)));
-    });
-    if (any) { rebuild(); pump(); }
-  }
 
   /* ---------- reading: keep a copy of the scrambled files, unscramble what changed ---------- */
-  var LEAF_RE = /^(plan|weights\/\d{4}-\d{2}-\d{2}|days\/\d{4}-\d{2}-\d{2}\/(am|pm|day))$/;
+  /* Stored items: the plan, weigh-ins, one item per logged entry (days/<date>/e-<id>), and the half-day and whole-day
+     items written by earlier versions of this page (days/<date>/am, pm, day), which are still read and shown. */
+  var LEAF_RE = /^(plan|weights\/\d{4}-\d{2}-\d{2}|days\/\d{4}-\d{2}-\d{2}\/(am|pm|day|e-[a-z0-9]{4,16}))$/;
   function leaves() {
     var out = {};
     Object.keys(files).forEach(function (n) {
@@ -726,20 +776,47 @@ textarea.code { word-break: break-all; }
     });
     return Promise.all(jobs).then(function () { rebuild(); });
   }
+  var KINDS = { bg: 1, meal: 1, ins: 1, strip: 1, note: 1, signs: 1 };
+  /* Entries made by earlier versions sit in half-day and whole-day items. Each field group becomes one entry here.
+     "legacy" says where it came from, so that removing the entry clears those fields and nothing else. */
+  function legacyEntries(ds, day, out) {
+    var add = function (k, time, fallback, d, legacy, tag) {
+      var hm = isHM(time) ? time : null;
+      out.push({ key: ds + '/' + legacy.part + '/' + tag, path: null, date: ds, time: hm, ts: tsOf(ds, hm || fallback), k: k, d: d, legacy: legacy });
+    };
+    ['am', 'pm'].forEach(function (p) {
+      var x = day[p]; if (!isObj(x)) return; var fb = p === 'am' ? '08:00' : '18:00';
+      if (bgVal(x.bg) != null) add('bg', x.bgTime, fb, { v: bgVal(x.bg) }, { part: p, clear: ['bg', 'bgTime'] }, 'bg');
+      bgMore(x).forEach(function (it, i) { if (bgVal(it.v) != null) add('bg', it.t, p === 'am' ? '12:00' : '21:00', { v: bgVal(it.v) }, { part: p, more: i }, 'bg' + i); });
+      if (x.foodTime || x.foodEaten) add('meal', x.foodTime, fb, { eaten: str(x.foodEaten, 10) }, { part: p, clear: ['foodTime', 'foodEaten', 'foodGiven'] }, 'meal');
+      if (x.insulinTime || has(x.insulinUnits) || x.insulinSite) add('ins', x.insulinTime, fb, { units: has(x.insulinUnits) && isFinite(Number(x.insulinUnits)) ? Number(x.insulinUnits) : null, site: str(x.insulinSite, 40) }, { part: p, clear: ['insulinTime', 'insulinUnits', 'insulinSite'] }, 'ins');
+      if (x.stripTime || x.glucose || x.ketones) add('strip', x.stripTime, fb, { glucose: str(x.glucose, 10), ketones: str(x.ketones, 10) }, { part: p, clear: ['stripTime', 'glucose', 'ketones'] }, 'strip');
+      if (x.thirst || x.urination || x.activity) add('signs', null, fb, { thirst: str(x.thirst, 2), urination: str(x.urination, 2), activity: str(x.activity, 2) }, { part: p, clear: ['thirst', 'urination', 'activity'] }, 'signs');
+    });
+    if (day.notes && String(day.notes).trim()) add('note', null, '12:00', { text: String(day.notes).trim() }, { part: 'day', clear: ['notes'] }, 'note');
+    if (day.accident || day.vomiting || day.lowSugar) add('signs', null, '12:00', { accident: day.accident || '', vomiting: !!day.vomiting, lowSugar: !!day.lowSugar }, { part: 'day', clear: ['accident', 'vomiting', 'lowSugar'] }, 'signs');
+  }
   function rebuild() {
     var m = {};
     Object.keys(state.cache).forEach(function (p) { if (isObj(state.cache[p].v)) m[p] = state.cache[p].v; });
     Object.keys(outbox).forEach(function (p) { if (outbox[p].v === null) delete m[p]; else m[p] = outbox[p].v; });
-    var days = {}, weights = {}, plan = null;
+    var days = {}, weights = {}, plan = null, evs = [], stored = {};
     Object.keys(m).forEach(function (p) {
       var s = p.split('/');
       if (p === 'plan') plan = m[p];
       else if (s[0] === 'weights') weights[s[1]] = m[p];
-      else if (s[0] === 'days') { var d = days[s[1]] || (days[s[1]] = blankDay()); setPart(d, s[2], clone(m[p])); }
+      else if (s[0] === 'days' && (s[2] === 'am' || s[2] === 'pm' || s[2] === 'day')) { var d = days[s[1]] || (days[s[1]] = blankDay()); setPart(d, s[2], clone(m[p])); }
+      else if (s[0] === 'days' && KINDS[m[p].k]) {
+        var hm = isHM(m[p].t) ? m[p].t : null;
+        evs.push({ key: p, path: p, date: s[1], time: hm, ts: tsOf(s[1], hm || '12:00'), k: m[p].k, d: m[p], legacy: null });
+        (stored[s[1]] || (stored[s[1]] = {}))[s[2].slice(2)] = m[p];
+      }
     });
-    state.days = days; state.weights = weights; state.plan = normPlan(plan);
-    var cur = days[state.date] || blankDay();
-    PARTS.forEach(function (part) { if (!state.dirty[part]) setPart(state.draft, part, clone(getPart(cur, part))); });
+    Object.keys(days).forEach(function (ds) { if (isDate(ds)) legacyEntries(ds, days[ds], evs); });
+    /* newest first; entries with the same date and time go by when they were saved */
+    var savedAt = function (e) { return e.legacy ? '' : String(e.d.at || ''); };
+    evs.sort(function (a, b) { var sa = savedAt(a), sb = savedAt(b); return b.ts - a.ts || (sa !== sb ? (sa < sb ? 1 : -1) : (a.key < b.key ? 1 : -1)); });
+    state.days = days; state.stored = stored; state.events = evs; state.weights = weights; state.plan = normPlan(plan);
     renderAll();
   }
   var pollTimer = null;
@@ -768,77 +845,242 @@ textarea.code { word-break: break-all; }
     slowTimer = setTimeout(function () { slow = true; refreshStatus(); }, 10000);
     $('#config-tool').hidden = !state.unpublished;
     if (state.unpublished && session) $('#config-again').value = configText(session.repo, session.access);
-    renderAll(); poll();
+    graph.stick = true; renderAll(); poll();
   }
+
+  /* ---------- adding and removing entries ---------- */
+  function newId() { var a = crypto.getRandomValues(new Uint8Array(6)), s = ''; for (var i = 0; i < a.length; i++) s += (a[i] % 36).toString(36); return s + Date.now().toString(36).slice(-4); }
+  function addEntry(k, when, data) {
+    var v = { k: k, t: when.time, at: new Date().toISOString() };
+    Object.keys(data).forEach(function (f) { v[f] = data[f]; });
+    queue('days/' + when.date + '/e-' + newId(), v);
+    if (k === 'bg') graph.stick = true;
+    rebuild(); pump();
+  }
+  function removeEntry(ev) {
+    if (!ev.legacy) queue(ev.path, null);
+    else {
+      var day = state.days[ev.date]; if (!day) return;
+      var part = clone(getPart(day, ev.legacy.part));
+      if (ev.legacy.more != null) { var list = bgMore(part); list.splice(ev.legacy.more, 1); if (list.length) part.bgMore = list; else delete part.bgMore; }
+      else if (ev.legacy.part === 'day') ev.legacy.clear.forEach(function (f) { part[f] = (f === 'vomiting' || f === 'lowSugar') ? false : ''; });
+      else ev.legacy.clear.forEach(function (f) { delete part[f]; });
+      var empty = ev.legacy.part === 'day' ? (!part.accident && !part.vomiting && !part.lowSugar && !part.notes) : !Object.keys(part).length;
+      queue('days/' + ev.date + '/' + ev.legacy.part, empty ? null : part);
+    }
+    rebuild(); pump();
+  }
+  function entries(k) { return state.events.filter(function (e) { return e.k === k; }); }
+
+  /* ---------- the logging sections ---------- */
+  function seg(name, legend, opts, checked) {
+    return '<fieldset class="seg"><legend>' + legend + '</legend><div class="seg-row">' + opts.map(function (o) {
+      return '<label class="pill"><input type="radio" name="' + name + '" id="' + name + '-' + o[0] + '" value="' + o[0] + '"' + (o[0] === checked ? ' checked' : '') + '><span>' + o[1] + '</span></label>';
+    }).join('') + '</div></fieldset>';
+  }
+  function whenField(id) {
+    return '<fieldset class="seg when" data-when="' + id + '"><legend>When</legend><div class="seg-row">' +
+      '<label class="pill"><input type="radio" name="' + id + '-when" id="' + id + '-when-now" value="now" checked><span>Now</span></label>' +
+      '<label class="pill"><input type="radio" name="' + id + '-when" id="' + id + '-when-other" value="other"><span>Another time</span></label></div>' +
+      '<div class="fields when-other" id="' + id + '-when-fields" hidden>' +
+      '<div class="field"><label for="' + id + '-date">Date</label><input type="date" id="' + id + '-date"></div>' +
+      '<div class="field"><label for="' + id + '-time">Time</label><input type="time" id="' + id + '-time"></div></div></fieldset>';
+  }
+  function formShell(id, inner, button) {
+    return '<form class="entry-form" id="form-' + id + '" novalidate>' + inner + whenField(id) +
+      '<div class="row-btns"><button type="submit" class="btn primary" id="save-' + id + '">' + button + '</button><span class="form-msg" id="msg-' + id + '" role="status"></span></div></form>' +
+      '<h3 class="list-head" id="head-' + id + '">Recent</h3><ul class="entries" id="list-' + id + '"></ul>';
+  }
+  $('#body-bg').innerHTML = formShell('bg',
+    '<div class="field bg"><label for="bg-value">Reading (mg/dL)</label><input type="number" id="bg-value" min="10" max="900" step="1" inputmode="numeric" autocomplete="off"></div>', 'Save reading');
+  $('#body-meal').innerHTML = formShell('meal', seg('meal-eaten', 'How much she ate', EATEN, 'all'), 'Save meal');
+  $('#body-ins').innerHTML = formShell('ins',
+    '<p class="form-warn" id="ins-warn" hidden></p><div class="fields"><div class="field narrow"><label for="ins-units">Units</label><input type="number" id="ins-units" min="0" max="40" step="0.5" inputmode="decimal"></div>' +
+    '<div class="field"><label for="ins-site">Where</label><select id="ins-site"><option value=""></option>' + SITES.map(function (s) { return '<option>' + s + '</option>'; }).join('') + '</select></div></div>', 'Save injection');
+  $('#body-strip').innerHTML = formShell('strip', seg('strip-glucose', 'Glucose', GLU) + seg('strip-ketones', 'Ketones', KET), 'Save result');
+  $('#body-note').innerHTML = '<form class="entry-form" id="form-note" novalidate><div class="field"><label for="note-text">Note (snacks, activity, anything unusual)</label><textarea id="note-text" maxlength="4000"></textarea></div>' +
+    '<div class="row-btns"><button type="submit" class="btn primary" id="save-note">Add note</button><span class="form-msg" id="msg-note" role="status"></span></div></form>' +
+    '<h3 class="list-head" id="head-note">Saved notes</h3><ul class="entries" id="list-note"></ul>';
+  $('#body-signs').innerHTML = '<h3>How she seems</h3>' + formShell('signs',
+    seg('signs-thirst', 'Thirst', NID) + seg('signs-urination', 'Urination', NID) + seg('signs-activity', 'Activity', NID) + seg('signs-accident', 'Urine accidents', ACC) +
+    '<div class="checks"><label class="check"><input type="checkbox" id="signs-vomiting">Vomited</label><label class="check"><input type="checkbox" id="signs-lowSugar">Wobbly, weak or shaky</label></div>', 'Save check');
+
+  function radioVal(name) { var el = $('input[name="' + name + '"]:checked'); return el ? el.value : ''; }
+  function clearRadios(name, keep) { $$('input[name="' + name + '"]').forEach(function (el) { el.checked = el.value === keep; }); }
+  function formMsg(id, text, kind) { var el = $('#msg-' + id); el.textContent = text || ''; el.dataset.kind = kind || ''; if (text && kind !== 'error') { clearTimeout(el._t); el._t = setTimeout(function () { el.textContent = ''; }, 6000); } }
+  /* "Now" stamps the entry with the time it is saved. "Another time" asks for a date and a time. */
+  function readWhen(id) {
+    if (radioVal(id + '-when') !== 'other') return { date: todayStr(), time: nowHM() };
+    var ds = $('#' + id + '-date').value, tm = $('#' + id + '-time').value;
+    if (!isDate(ds) || !isHM(tm)) { formMsg(id, 'Choose both a date and a time.', 'error'); return null; }
+    if (tsOf(ds, tm) > Date.now() + 5 * 60000) { formMsg(id, 'That time is in the future.', 'error'); return null; }
+    return { date: ds, time: tm };
+  }
+  function resetWhen(id) { clearRadios(id + '-when', 'now'); $('#' + id + '-when-fields').hidden = true; }
+  $('#lock').addEventListener('change', function (e) {
+    var el = e.target, w = el.closest && el.closest('[data-when]');
+    if (w && el.type === 'radio') {
+      var id = w.dataset.when, other = el.value === 'other' && el.checked;
+      $('#' + id + '-when-fields').hidden = !other;
+      if (other && !$('#' + id + '-date').value) { $('#' + id + '-date').value = todayStr(); $('#' + id + '-time').value = nowHM(); }
+    }
+  });
+  /* Radio choices can be tapped again to clear them (not the When choice, which always has a value). */
+  $('#lock').addEventListener('click', function (e) {
+    var el = e.target; if (!el.matches || !el.matches('input[type="radio"]') || (el.closest && el.closest('[data-when]'))) return;
+    if (el.dataset.was === '1') { el.checked = false; el.dataset.was = ''; }
+    else { $$('input[name="' + el.name + '"]').forEach(function (r) { r.dataset.was = ''; }); el.dataset.was = '1'; }
+  });
+  function onSubmit(id, fn) { $('#form-' + id).addEventListener('submit', function (e) { e.preventDefault(); if (!state.loaded || state.denied) return; fn(); }); }
+  onSubmit('bg', function () {
+    var raw = $('#bg-value').value.trim(), v = Number(raw);
+    if (raw === '' || !isFinite(v) || v < 10 || v > 900) { formMsg('bg', 'Type the number from the meter, between 10 and 900.', 'error'); $('#bg-value').focus(); return; }
+    var when = readWhen('bg'); if (!when) return;
+    addEntry('bg', when, { v: Math.round(v * 10) / 10 });
+    $('#bg-value').value = ''; resetWhen('bg'); formMsg('bg', 'Saved ' + v + ' at ' + fmtTime(when.time) + (when.date === todayStr() ? '' : ' on ' + fmtShortDay(when.date)) + '.', 'ok');
+  });
+  onSubmit('meal', function () {
+    var eaten = radioVal('meal-eaten'); if (!eaten) { formMsg('meal', 'Choose how much she ate.', 'error'); return; }
+    var when = readWhen('meal'); if (!when) return;
+    addEntry('meal', when, { eaten: eaten });
+    clearRadios('meal-eaten', 'all'); resetWhen('meal'); formMsg('meal', 'Saved the meal at ' + fmtTime(when.time) + '.', 'ok');
+  });
+  onSubmit('ins', function () {
+    var raw = $('#ins-units').value.trim(), u = Number(raw);
+    if (raw === '' || !isFinite(u) || u <= 0 || u > 40) { formMsg('ins', 'Type the number of units given.', 'error'); $('#ins-units').focus(); return; }
+    var when = readWhen('ins'); if (!when) return;
+    addEntry('ins', when, { units: u, site: $('#ins-site').value });
+    insTouched = false; $('#ins-site').value = ''; resetWhen('ins'); formMsg('ins', 'Saved ' + u + (u === 1 ? ' unit' : ' units') + ' at ' + fmtTime(when.time) + '.', 'ok');
+  });
+  onSubmit('strip', function () {
+    var g = radioVal('strip-glucose'), k = radioVal('strip-ketones');
+    if (!g && !k) { formMsg('strip', 'Choose the glucose result, the ketones result, or both.', 'error'); return; }
+    var when = readWhen('strip'); if (!when) return;
+    addEntry('strip', when, { glucose: g, ketones: k });
+    clearRadios('strip-glucose', ''); clearRadios('strip-ketones', ''); resetWhen('strip'); formMsg('strip', 'Saved the strip result at ' + fmtTime(when.time) + '.', 'ok');
+  });
+  onSubmit('note', function () {
+    var text = $('#note-text').value.trim(); if (!text) { formMsg('note', 'Type the note first.', 'error'); $('#note-text').focus(); return; }
+    var when = { date: todayStr(), time: nowHM() };
+    addEntry('note', when, { text: text.slice(0, 4000) });
+    $('#note-text').value = ''; formMsg('note', 'Note saved, stamped ' + fmtShortDay(when.date) + ', ' + fmtTime(when.time) + '.', 'ok');
+  });
+  onSubmit('signs', function () {
+    var d = { thirst: radioVal('signs-thirst'), urination: radioVal('signs-urination'), activity: radioVal('signs-activity'), accident: radioVal('signs-accident'), vomiting: $('#signs-vomiting').checked, lowSugar: $('#signs-lowSugar').checked };
+    if (!d.thirst && !d.urination && !d.activity && !d.accident && !d.vomiting && !d.lowSugar) { formMsg('signs', 'Choose at least one thing to record.', 'error'); return; }
+    var when = readWhen('signs'); if (!when) return;
+    addEntry('signs', when, d);
+    ['thirst', 'urination', 'activity', 'accident'].forEach(function (n) { clearRadios('signs-' + n, ''); }); $('#signs-vomiting').checked = false; $('#signs-lowSugar').checked = false;
+    resetWhen('signs'); formMsg('signs', 'Saved the check at ' + fmtTime(when.time) + '.', 'ok');
+  });
+  var insTouched = false;
+  $('#ins-units').addEventListener('input', function () { insTouched = true; });
 
   /* ---------- render ---------- */
-  function renderForm() {
-    $$('[data-path]').forEach(function (el) {
-      var v = getPath(state.draft, el.dataset.path);
-      if (el.type === 'radio') { el.checked = (v != null && String(v) === el.value); }
-      else if (el.type === 'checkbox') { el.checked = !!v; }
-      else { if (el === document.activeElement) return; var s = (v == null ? '' : String(v)); if (el.value !== s) el.value = s; }
+  var EAT_TEXT = { all: 'Ate it all', most: 'Ate most of it', half: 'Ate about half', little: 'Ate a little', none: 'Did not eat' };
+  var NID_TEXT = { N: 'normal', I: 'more than usual', D: 'less than usual' };
+  function describe(ev) {
+    var d = ev.d, bits = [];
+    if (ev.k === 'bg') return bgVal(d.v) + ' mg/dL';
+    if (ev.k === 'meal') return EAT_TEXT[d.eaten] || 'Fed';
+    if (ev.k === 'ins') return (has(d.units) ? Number(d.units) + (Number(d.units) === 1 ? ' unit' : ' units') : 'Shot given') + (d.site ? ', ' + String(d.site).toLowerCase() : '');
+    if (ev.k === 'strip') { if (label(GLU, d.glucose)) bits.push('Glucose ' + label(GLU, d.glucose).toLowerCase()); if (label(KET, d.ketones)) bits.push((bits.length ? 'ketones ' : 'Ketones ') + label(KET, d.ketones).toLowerCase()); return bits.join(', ') || 'Strip tested'; }
+    if (ev.k === 'note') return str(d.text, 4000);
+    if (NID_TEXT[d.thirst]) bits.push('thirst ' + NID_TEXT[d.thirst]);
+    if (NID_TEXT[d.urination]) bits.push('urination ' + NID_TEXT[d.urination]);
+    if (NID_TEXT[d.activity]) bits.push('activity ' + NID_TEXT[d.activity]);
+    if (d.accident === 'none') bits.push('no urine accidents'); else if (d.accident === 'sleep') bits.push('urine accident while asleep'); else if (d.accident === 'awake') bits.push('urine accident while awake');
+    if (d.vomiting) bits.push('vomited');
+    if (d.lowSugar) bits.push('wobbly, weak or shaky');
+    return cap(bits.join(', '));
+  }
+  var showAll = {};
+  function renderList(k, id, emptyText) {
+    var list = entries(k), ul = $('#list-' + id), head = $('#head-' + id); ul.textContent = '';
+    head.hidden = !list.length && !state.loaded;
+    if (!list.length) { var li0 = document.createElement('li'); li0.className = 'empty-note'; li0.textContent = state.loaded ? emptyText : 'Loading saved entries'; ul.appendChild(li0); return list; }
+    var n = showAll[id] ? list.length : Math.min(list.length, 5);
+    list.slice(0, n).forEach(function (ev) {
+      var li = document.createElement('li'); li.className = 'entry k-' + ev.k;
+      var when = document.createElement('span'); when.className = 'e-when'; when.textContent = fmtShortDay(ev.date) + (ev.time ? ', ' + fmtTime(ev.time) : '');
+      var what = document.createElement('span'); what.className = 'e-what'; what.textContent = describe(ev);
+      var rm = document.createElement('button'); rm.type = 'button'; rm.className = 'btn small ghost'; rm.textContent = 'Remove'; rm.disabled = !state.loaded || state.denied;
+      rm.addEventListener('click', function () {
+        if (rm.dataset.armed) removeEntry(ev);
+        else { rm.dataset.armed = '1'; rm.textContent = 'Tap again to remove'; setTimeout(function () { delete rm.dataset.armed; rm.textContent = 'Remove'; }, 4000); }
+      });
+      li.appendChild(when); li.appendChild(what); li.appendChild(rm); ul.appendChild(li);
     });
+    if (list.length > 5) {
+      var more = document.createElement('li'); more.className = 'more';
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'btn small'; b.textContent = showAll[id] ? 'Show fewer' : 'Show all ' + list.length;
+      b.addEventListener('click', function () { showAll[id] = !showAll[id]; renderLists(); });
+      more.appendChild(b); ul.appendChild(more);
+    }
+    return list;
   }
-  function fmtDay(s) { return parseYmd(s).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' }); }
-  function renderDateBar() {
-    var t = todayStr();
-    $('#day-name').textContent = fmtDay(state.date) + (state.date === t ? ' (today)' : '');
-    $('#date-pick').value = state.date;
-    $('#go-today').hidden = state.date === t;
+  function lastText(el, list, fn) { el.textContent = list.length ? 'Last: ' + fn(list[0]) + ', ' + fmtWhen(list[0], true) : (state.loaded ? 'Nothing logged yet' : ''); }
+  function renderLists() {
+    var bg = renderList('bg', 'bg', 'No readings yet. Type the number from the meter above and press Save reading.');
+    lastText($('#last-bg'), bg, function (e) { return String(bgVal(e.d.v)); });
+    var meals = renderList('meal', 'meal', 'No meals logged yet.');
+    lastText($('#last-meal'), meals, function (e) { return (EAT_TEXT[e.d.eaten] || 'fed').toLowerCase(); });
+    var ins = renderList('ins', 'ins', 'No injections logged yet.');
+    lastText($('#last-ins'), ins, function (e) { return has(e.d.units) ? Number(e.d.units) + (Number(e.d.units) === 1 ? ' unit' : ' units') : 'shot given'; });
+    var strips = renderList('strip', 'strip', 'No strip results logged yet.');
+    lastText($('#last-strip'), strips, function (e) { return describe(e).toLowerCase(); });
+    var notes = renderList('note', 'note', 'No notes yet.');
+    $('#last-note').textContent = notes.length ? notes.length + (notes.length === 1 ? ' note' : ' notes') + ', latest ' + fmtRelDay(notes[0].date) : (state.loaded ? 'No notes yet' : '');
+    var signs = renderList('signs', 'signs', 'No checks logged yet.');
+    var wk = weightKeys(), bits = [];
+    if (wk.length) bits.push(Number(state.weights[wk[wk.length - 1]].lb).toFixed(1) + ' lb, ' + fmtRelDay(wk[wk.length - 1]));
+    if (signs.length) bits.push('last check ' + fmtRelDay(signs[0].date));
+    $('#last-more').textContent = bits.join('; ');
+    /* the units box starts with the dose given last time */
+    var units = $('#ins-units');
+    if (!insTouched && units !== document.activeElement) { var lastU = ins.filter(function (e) { return has(e.d.units); })[0]; units.value = lastU ? String(Number(lastU.d.units)) : (state.plan.dose != null ? String(state.plan.dose) : ''); }
+    var warn = $('#ins-warn'), recent = ins.filter(function (e) { return e.time && Date.now() - e.ts >= 0 && Date.now() - e.ts < 6 * 3600000; })[0];
+    warn.hidden = !recent; if (recent) warn.textContent = 'A shot was already logged ' + fmtWhen(recent, true) + (has(recent.d.units) ? ' (' + Number(recent.d.units) + ' units)' : '') + '. Check with whoever gave it before giving another.';
   }
-  function planDose() { return state.plan.dose; }
-  function renderPlan() {
+  function renderTitle() {
     var title = (state.plan.petName ? state.plan.petName + "'s " : '') + 'Diabetes Log';
     $('#app-title').textContent = title; if (state.open) document.title = title;
-    var el = $('#plan-text'); el.textContent = '';
-    var dose = planDose(), name = state.plan.insulin || 'Insulin';
-    if (dose == null) { el.textContent = state.loaded ? 'No insulin dose set yet. Press "Change plan" to add the dose the vet prescribed.' : 'Insulin plan loading'; }
-    else {
-      var strong = document.createElement('strong'); strong.textContent = name + ' ' + dose + (dose === 1 ? ' unit' : ' units');
-      el.appendChild(strong);
-      el.appendChild(document.createTextNode(state.plan.shots === 2 ? ', twice a day with meals' : ', once a day with breakfast'));
-    }
-    $$('[data-quick]').forEach(function (b) { b.hidden = dose == null; b.textContent = dose == null ? '' : 'Gave ' + dose + (dose === 1 ? ' unit' : ' units') + ' now'; });
     var vet = $('#vet-line'), vn = state.plan.vetName, vp = state.plan.vetPhone;
     vet.hidden = !(vn || vp); vet.textContent = [vn, vp].filter(Boolean).join(': ');
+    if (!planTouched) { $('#plan-pet').value = state.plan.petName; $('#plan-insulin').value = state.plan.insulin; $('#plan-vet').value = state.plan.vetName; $('#plan-phone').value = state.plan.vetPhone; }
   }
-  function pmInsulinVisible() {
-    var pm = state.draft.pm || {};
-    return state.plan.shots === 2 || state.showPmInsulin || !!pm.insulinTime || (pm.insulinUnits != null && pm.insulinUnits !== '') || !!pm.insulinSite;
-  }
-  function renderPmInsulin() { var show = pmInsulinVisible(); $('#pm-insulin').hidden = !show; $('#pm-insulin-add').hidden = show; }
-  function mergedDays() { var m = {}; Object.keys(state.days).forEach(function (k) { m[k] = state.days[k]; }); m[state.date] = state.draft; return m; }
   function positive(k) { return k && k !== 'neg'; }
-
   function renderAlerts() {
-    var d = state.draft, box = $('#alerts'), list = [];
-    var am = d.am || {}, pm = d.pm || {};
-    var dose = planDose();
+    var box = $('#alerts'), list = [], now = Date.now(), H = 3600000;
+    var within = function (ev, hours) { return now - ev.ts < hours * H && ev.ts - now < H; };
     if (state.denied) list.push(['crit', 'Locked', 'GitHub no longer accepts the access key for this log. It may have expired or been removed. Whoever set up the log needs to make a new key and run First-time setup again. Entries already saved are safe.']);
-    if (state.unpublished) list.push(['warn', 'Finish setup', 'This device is using the setup you just made, but config.js on GitHub does not have it yet, so other devices cannot open the log. Paste the setup text into config.js (it is under "Backup and this device" below). If you already did, wait a few minutes and reload this page.']);
+    if (state.unpublished) list.push(['warn', 'Finish setup', 'This device is using the setup you just made, but config.js on GitHub does not have it yet, so other devices cannot open the log. Paste the setup text into config.js (it is under "Restore a backup, pet details and this device" at the bottom). If you already did, wait a few minutes and reload this page.']);
     if (state.problem === 'save') list.push(['crit', 'Not saving', 'GitHub is refusing to save. The access key may be read only or may have lost its access to the storage repository. Whoever set up the log should check the key.']);
     if (state.problem === 'gone') list.push(['crit', 'Storage missing', "GitHub can't find the storage repository. Whoever set up the log should check that it still exists and that the access key still covers it."]);
     if (state.publicRepo) list.push(['warn', 'Fix storage', 'The storage repository is public. Entries are still scrambled, but it is meant to be private. On GitHub, open its Settings and change the visibility to private.']);
-    if (d.lowSugar) list.push(['crit', 'Act now', 'Signs of low blood sugar. Rub about 1 tablespoon of Karo syrup on her gums. If she is not clearly better in 15 minutes, go to the vet or an emergency clinic.']);
-    if (positive(am.ketones) || positive(pm.ketones)) list.push(['crit', 'Call the vet', 'Ketones showed on a strip. Call the vet today. Go in right away if she is also vomiting, not eating or very tired.']);
-    var negToday = am.glucose === 'neg' || pm.glucose === 'neg';
-    if (negToday) {
-      var prev = state.days[addDays(state.date, -1)] || {};
-      var negPrev = (prev.am && prev.am.glucose === 'neg') || (prev.pm && prev.pm.glucose === 'neg');
-      list.push(['warn', 'Heads up', negPrev ? 'Urine glucose was negative two days in a row. Her dose may be too strong. Call the vet before the next shot.' : 'Urine glucose is negative. Her dose may be too strong, so watch for wobbliness today. If it is negative again tomorrow, call the vet.']);
+    var signs = entries('signs');
+    if (signs.some(function (e) { return e.d.lowSugar && within(e, 12); })) list.push(['crit', 'Act now', 'Signs of low blood sugar. Rub about 1 tablespoon of Karo syrup on her gums. If she is not clearly better in 15 minutes, go to the vet or an emergency clinic.']);
+    /* the newest blood glucose reading, if it is from the last 12 hours and low */
+    var bg = entries('bg')[0];
+    if (bg && within(bg, 12) && bgVal(bg.d.v) < BG_LOWISH) {
+      var v = bgVal(bg.d.v), lead = 'Blood glucose of ' + v + ' (' + fmtWhen(bg, true) + ')';
+      if (v < BG_LOW) list.push(['crit', 'Act now', lead + ' is low. If she is wobbly, weak or shaky, rub about 1 tablespoon of Karo syrup on her gums. If she seems normal, give her a small meal and test again in about 30 minutes. Call the vet before the next insulin shot.']);
+      else list.push(['warn', 'Heads up', lead + ' is near the low end. Watch her for wobbliness over the next few hours and let the vet know.']);
     }
-    var periods = [['am', am, 'breakfast']]; if (state.plan.shots === 2) periods.push(['pm', pm, 'dinner']);
-    periods.forEach(function (p) {
-      var x = p[1]; var given = !!x.insulinTime || (x.insulinUnits != null && x.insulinUnits !== '');
-      if (given) return;
-      if (x.foodEaten === 'none') list.push(['warn', 'Before insulin', 'She did not eat ' + p[2] + '. The vet\'s sheet says do not give insulin. Call the vet.']);
-      else if (x.foodEaten === 'half' || x.foodEaten === 'little') list.push(['warn', 'Before insulin', 'She ate about half of ' + p[2] + ' or less. The vet\'s sheet says give half the dose' + (dose != null ? ' (' + (dose / 2) + ' units)' : '') + ' and call the hospital.']);
-    });
-    if (d.vomiting) list.push(['warn', 'Heads up', 'Vomiting in a diabetic dog is worth a call to the vet today, sooner if she also has ketones or will not eat.']);
-    if (dose != null) [am, pm].forEach(function (x, i) {
-      if (x.insulinUnits != null && x.insulinUnits !== '' && Number(x.insulinUnits) !== dose) list.push(['note', 'Note', (i ? 'Evening' : 'Morning') + ' dose logged as ' + Number(x.insulinUnits) + ' units. The plan says ' + dose + '.']);
-    });
+    var strips = entries('strip');
+    if (strips.some(function (e) { return positive(e.d.ketones) && within(e, 24); })) list.push(['crit', 'Call the vet', 'Ketones showed on a strip. Call the vet today. Go in right away if she is also vomiting, not eating or very tired.']);
+    var neg = strips.filter(function (e) { return e.d.glucose === 'neg'; });
+    if (neg.length && within(neg[0], 24)) {
+      var prevDay = addDays(neg[0].date, -1), twice = neg.some(function (e) { return e.date === prevDay; });
+      list.push(['warn', 'Heads up', twice ? 'Urine glucose was negative two days in a row. Her dose may be too strong. Call the vet before the next shot.' : 'Urine glucose is negative. Her dose may be too strong, so watch for wobbliness today. If it is negative again tomorrow, call the vet.']);
+    }
+    /* a meal in the last 3 hours that she did not finish, with no shot logged since */
+    var meal = entries('meal')[0];
+    if (meal && within(meal, 3) && (meal.d.eaten === 'none' || meal.d.eaten === 'half' || meal.d.eaten === 'little') && !entries('ins').some(function (e) { return e.ts >= meal.ts; })) {
+      if (meal.d.eaten === 'none') list.push(['warn', 'Before insulin', "She did not eat her meal. The vet's sheet says do not give insulin. Call the vet."]);
+      else list.push(['warn', 'Before insulin', "She ate about half of her meal or less. The vet's sheet says give half the dose and call the hospital."]);
+    }
+    if (signs.some(function (e) { return e.d.vomiting && within(e, 24); })) list.push(['warn', 'Heads up', 'Vomiting in a diabetic dog is worth a call to the vet today, sooner if she also has ketones or will not eat.']);
     box.textContent = '';
     list.forEach(function (a) {
       var el = document.createElement('div'); el.className = 'alert ' + a[0];
@@ -847,64 +1089,10 @@ textarea.code { word-break: break-all; }
       el.appendChild(tag); el.appendChild(p); box.appendChild(el);
     });
   }
-
-  var worst = function (a, b) { if (a === 'I' || b === 'I') return 'I'; if (a === 'D' || b === 'D') return 'D'; if (a === 'N' || b === 'N') return 'N'; return ''; };
-  var NID_SHORT = { N: 'OK', I: 'More', D: 'Less' };
-  var EAT_SHORT = { all: 'All', most: 'Most', half: 'Half', little: 'Little', none: 'None' };
-  var KET_RANK = ['', 'neg', 'trace', 'small', 'mod', 'large'];
-  function gluCell(x) { var g = x && x.glucose; var t = label(GLU, g); if (!t) return null; return { text: t, cls: 'g-' + g, title: 'Urine glucose ' + t + (x.stripTime ? ' at ' + x.stripTime : '') }; }
-  var ROWS = [
-    ['Insulin units', function (d) {
-      var a = d.am && d.am.insulinUnits, p = d.pm && d.pm.insulinUnits; var has = function (v) { return v != null && v !== ''; };
-      if (!has(a) && !has(p)) return null;
-      var t = (has(a) ? Number(a) : '–') + (has(p) ? '/' + Number(p) : '');
-      return { text: t, cls: '', title: 'Insulin: ' + (has(a) ? Number(a) + ' units' + (d.am.insulinTime ? ' at ' + d.am.insulinTime : '') : 'no morning shot logged') + (has(p) ? ', evening ' + Number(p) + ' units' : '') };
-    }],
-    ['Ate breakfast', function (d) { var e = d.am && d.am.foodEaten; if (!EAT_SHORT[e]) return null; return { text: EAT_SHORT[e], cls: (e === 'none' || e === 'little' || e === 'half') ? 'flag' : '', title: 'Breakfast eaten: ' + label(EATEN, e) }; }],
-    ['Glucose AM', function (d) { return gluCell(d.am); }],
-    ['Glucose PM', function (d) { return gluCell(d.pm); }],
-    ['Ketones', function (d) {
-      var a = KET_RANK.indexOf((d.am && d.am.ketones) || ''), p = KET_RANK.indexOf((d.pm && d.pm.ketones) || ''); var r = Math.max(a, p); if (r < 1) return null;
-      var k = KET_RANK[r]; return { text: k === 'mod' ? 'Mod' : label(KET, k), cls: k === 'neg' ? '' : 'bad', title: 'Ketones: ' + label(KET, k) };
-    }],
-    ['Thirst', function (d) { var w = worst(d.am && d.am.thirst, d.pm && d.pm.thirst); if (!w) return null; return { text: NID_SHORT[w], cls: w === 'I' ? 'flag' : '', title: 'Thirst: ' + label(NID, w) }; }],
-    ['Urination', function (d) { var w = worst(d.am && d.am.urination, d.pm && d.pm.urination); if (!w) return null; return { text: NID_SHORT[w], cls: w === 'I' ? 'flag' : '', title: 'Urination: ' + label(NID, w) }; }],
-    ['Activity', function (d) { var a = d.am && d.am.activity, p = d.pm && d.pm.activity; var w = (a === 'D' || p === 'D') ? 'D' : worst(a, p); if (!w) return null; return { text: NID_SHORT[w], cls: w === 'D' ? 'flag' : '', title: 'Activity: ' + label(NID, w) }; }],
-    ['Accidents', function (d) { var a = d.accident; if (a !== 'none' && a !== 'sleep' && a !== 'awake') return null; return { text: a === 'none' ? 'None' : (a === 'sleep' ? 'Asleep' : 'Awake'), cls: a === 'none' ? '' : 'flag', title: 'Urine accidents: ' + label(ACC, a) }; }],
-    ['Signs', function (d) { if (d.lowSugar) return { text: 'Low', cls: 'bad', title: 'Wobbly, weak or shaky' }; if (d.vomiting) return { text: 'Vomit', cls: 'flag', title: 'Vomited' }; return null; }]
-  ];
-  function renderHistory() {
-    var t = todayStr(), end = t;
-    if (state.date > t) end = state.date; else if (state.date < addDays(t, -13)) end = state.date;
-    var dates = []; for (var i = 13; i >= 0; i--) dates.push(addDays(end, -i));
-    var days = mergedDays();
-    var thead = $('#hist thead'), tbody = $('#hist tbody'); thead.textContent = ''; tbody.textContent = '';
-    var hr = document.createElement('tr'); hr.appendChild(document.createElement('th'));
-    dates.forEach(function (ds) {
-      var th = document.createElement('th'); th.scope = 'col';
-      if (ds === t) th.className = 'is-today'; if (ds === state.date) th.className += ' is-sel';
-      var b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'Open ' + fmtDay(ds));
-      var dt = parseYmd(ds);
-      var w = document.createElement('span'); w.textContent = dt.toLocaleDateString(undefined, { weekday: 'short' }).slice(0, 2);
-      var n = document.createElement('b'); n.textContent = String(dt.getDate());
-      b.appendChild(w); b.appendChild(n); b.addEventListener('click', function () { goTo(ds); });
-      th.appendChild(b); hr.appendChild(th);
-    });
-    thead.appendChild(hr);
-    ROWS.forEach(function (row) {
-      var tr = document.createElement('tr'); var th = document.createElement('th'); th.scope = 'row'; th.textContent = row[0]; tr.appendChild(th);
-      dates.forEach(function (ds) {
-        var td = document.createElement('td'); var c = days[ds] ? row[1](days[ds]) : null;
-        if (!c) { td.className = 'empty'; } else { td.textContent = c.text; if (c.cls) td.className = c.cls; td.title = c.title; }
-        tr.appendChild(td);
-      });
-      tbody.appendChild(tr);
-    });
-    var sc = $('.scroll'); if (sc.scrollWidth > sc.clientWidth && !sc.dataset.scrolled) { sc.scrollLeft = sc.scrollWidth; sc.dataset.scrolled = '1'; }
-  }
+  function weightKeys() { return Object.keys(state.weights).filter(function (k) { return isDate(k) && isObj(state.weights[k]) && isFinite(Number(state.weights[k].lb)); }).sort(); }
   function renderWeights() {
     var ul = $('#weights'); ul.textContent = '';
-    var keys = Object.keys(state.weights).filter(function (k) { return isDate(k) && isObj(state.weights[k]) && isFinite(Number(state.weights[k].lb)); }).sort();
+    var keys = weightKeys();
     if (!keys.length) { var li = document.createElement('li'); li.className = 'empty-note'; li.textContent = state.loaded ? 'No weigh-ins yet. Add the first one below.' : 'Weigh-ins will be listed here.'; ul.appendChild(li); return; }
     var first = Number(state.weights[keys[0]].lb);
     keys.slice().reverse().forEach(function (k) {
@@ -921,74 +1109,332 @@ textarea.code { word-break: break-all; }
       li.appendChild(d); li.appendChild(v); li.appendChild(delta); li.appendChild(rm); ul.appendChild(li);
     });
   }
-  function refreshDerived() { renderPmInsulin(); renderAlerts(); renderHistory(); }
   function applyLock() {
     var on = state.open && state.loaded && !state.denied;
-    $('#lock').disabled = !on; $('#lock-w').disabled = !on; $('#plan-edit').disabled = !on;
-    $('#export-btn').disabled = !on; $('#import-file').disabled = !on;
+    $('#lock').disabled = !on; $('#export-btn').disabled = !on; $('#import-file').disabled = !on; $('#plan-save').disabled = !on;
+    $('#csv-btn').disabled = !on; $('#pdf-btn').disabled = !on;
   }
-  function renderAll() { renderForm(); renderDateBar(); renderPlan(); refreshDerived(); renderWeights(); applyLock(); refreshStatus(); }
-  function goTo(ds) {
-    if (!isDate(ds) || ds === state.date) return;
-    flushDraft(); state.date = ds; state.showPmInsulin = false; state.dirty = { am: false, pm: false, day: false };
-    state.draft = blankDay(); if (document.activeElement && document.activeElement.blur && document.activeElement.dataset && document.activeElement.dataset.path) document.activeElement.blur();
-    rebuild();
-  }
+  function renderAll() { renderTitle(); renderAlerts(); renderGraph(); renderLists(); renderWeights(); applyLock(); refreshStatus(); }
 
-  /* ---------- events ---------- */
-  var lock = $('#lock');
-  lock.addEventListener('click', function (e) {
-    var el = e.target;
-    if (el.matches && el.matches('input[type="radio"][data-path]')) {
-      var cur = getPath(state.draft, el.dataset.path);
-      if (cur != null && String(cur) === el.value) { el.checked = false; setPath(state.draft, el.dataset.path, ''); }
-      else { setPath(state.draft, el.dataset.path, el.value); }
-      markDirty(el.dataset.path); refreshDerived(); return;
-    }
-    var nowBtn = el.closest && el.closest('[data-now]');
-    if (nowBtn) { var inp = document.getElementById(nowBtn.dataset.now); inp.value = nowHM(); setPath(state.draft, inp.dataset.path, inp.value); markDirty(inp.dataset.path); refreshDerived(); return; }
-    var quick = el.closest && el.closest('[data-quick]');
-    if (quick) {
-      var p = quick.dataset.quick, dose = planDose(); if (dose == null) return;
-      setPath(state.draft, p + '.insulinTime', nowHM()); setPath(state.draft, p + '.insulinUnits', dose);
-      renderForm(); markDirty(p + '.insulinTime'); refreshDerived(); return;
-    }
-    if (el.id === 'pm-insulin-toggle') { state.showPmInsulin = true; renderPmInsulin(); }
-  });
-  function onField(e) {
-    var el = e.target; if (!el.dataset || !el.dataset.path || el.type === 'radio') return;
-    var v;
-    if (el.type === 'checkbox') v = el.checked;
-    else if (el.type === 'number') v = el.value === '' ? '' : Number(el.value);
-    else v = el.value;
-    setPath(state.draft, el.dataset.path, v); markDirty(el.dataset.path); refreshDerived();
+  /* ---------- blood glucose graph: one scale, scrolls sideways back in time ---------- */
+  var RANGES = [['3', '3 days'], ['7', '7 days'], ['14', '14 days'], ['30', '30 days']];
+  var RANGE_KEY = 'diabetesLog.days';
+  try { var savedRange = localStorage.getItem(RANGE_KEY); if (RANGES.some(function (r) { return r[0] === savedRange; })) state.range = savedRange; } catch (e) {}
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  function svgEl(name, attrs, text) {
+    var e = document.createElementNS(SVGNS, name);
+    Object.keys(attrs || {}).forEach(function (k) { e.setAttribute(k, attrs[k]); });
+    if (text != null) e.textContent = text;
+    return e;
   }
-  lock.addEventListener('input', onField); lock.addEventListener('change', onField);
-  $('#prev-day').addEventListener('click', function () { goTo(addDays(state.date, -1)); });
-  $('#next-day').addEventListener('click', function () { goTo(addDays(state.date, 1)); });
-  $('#go-today').addEventListener('click', function () { goTo(todayStr()); });
-  $('#date-pick').addEventListener('change', function (e) { if (isDate(e.target.value)) goTo(e.target.value); });
-  window.addEventListener('pagehide', function () { flushDraft(); });
-  window.addEventListener('online', function () { if (state.open && !state.denied) { pump(); poll(); } });
-  document.addEventListener('visibilitychange', function () {
-    if (document.visibilityState === 'hidden') { flushDraft(); return; }
-    if (state.open && !state.denied) { pump(); poll(); }
+  /* Every blood glucose reading, oldest first. */
+  function bgPoints() {
+    return entries('bg').filter(function (e) { return bgVal(e.d.v) != null; }).map(function (e) { return { key: e.key, date: e.date, time: e.time, t: e.ts, v: bgVal(e.d.v) }; }).reverse();
+  }
+  function dayCount(a, b) { return Math.round((parseYmd(b).getTime() - parseYmd(a).getTime()) / 86400000); }
+  function buildRange() {
+    var box = $('#bg-range'); box.textContent = '';
+    RANGES.forEach(function (r) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'btn small'; b.textContent = r[1]; b.dataset.range = r[0];
+      b.setAttribute('aria-pressed', String(state.range === r[0]));
+      b.addEventListener('click', function () {
+        state.range = r[0]; try { localStorage.setItem(RANGE_KEY, r[0]); } catch (e) {}
+        $$('#bg-range button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        renderGraph();
+      });
+      box.appendChild(b);
+    });
+  }
+  var graph = { sig: '', pts: [], sel: -1, stick: true, geo: null };
+  var AXIS_W = 38;
+  function renderGraph() {
+    var host = $('#bg-chart'), scroller = $('#bg-scroll'), axis = $('#bg-axis'), all = bgPoints(), t = todayStr();
+    $('#bg-latest').textContent = all.length ? 'Latest: ' + all[all.length - 1].v + ', ' + fmtWhen(all[all.length - 1], true) : '';
+    var W = Math.floor(host.clientWidth || 0); if (W < 200) W = 320;
+    var viewW = W - AXIS_W, win = Number(state.range), padR = 14, pxDay = (viewW - padR) / win;
+    var endDs = addDays((all.length && all[all.length - 1].date > t) ? all[all.length - 1].date : t, 1);
+    var startDs = addDays(endDs, -win); if (all.length && all[0].date < startDs) startDs = all[0].date;
+    var nDays = dayCount(startDs, endDs), plotW = nDays * pxDay, contentW = Math.max(viewW, Math.round(plotW + padR));
+    var sig = JSON.stringify([W, state.range, startDs, endDs, state.loaded, all.map(function (r) { return [r.key, r.t, r.v]; })]);
+    if (sig === graph.sig) { if (graph.stick) { scroller.scrollLeft = scroller.scrollWidth; graph.stick = false; } return; }
+    var first = !graph.geo, oldMax = scroller.scrollWidth - scroller.clientWidth, dist = oldMax - scroller.scrollLeft, oldPx = graph.geo ? graph.geo.pxDay : pxDay;
+    var keep = graph.sel >= 0 && graph.pts[graph.sel] ? graph.pts[graph.sel].key : '';
+    graph.sig = sig; graph.pts = all; graph.sel = -1;
+
+    var H = W < 520 ? 250 : 320, m = { t: 20, b: 28 }, ph = H - m.t - m.b;
+    var maxV = 300; all.forEach(function (r) { if (r.v > maxV) maxV = r.v; });
+    var yMax = Math.ceil(maxV * 1.1 / 50) * 50, yStep = yMax > 600 ? 200 : 100;
+    var x0 = parseYmd(startDs).getTime(), x1 = parseYmd(endDs).getTime();
+    var X = function (ms) { return (ms - x0) / (x1 - x0) * plotW; };
+    var Y = function (v) { return m.t + ph - v / yMax * ph; };
+
+    /* the mg/dL scale stays put while the plot scrolls */
+    var ax = svgEl('svg', { width: AXIS_W, height: H, viewBox: '0 0 ' + AXIS_W + ' ' + H, 'aria-hidden': 'true', focusable: 'false' });
+    var svg = svgEl('svg', { width: contentW, height: H, viewBox: '0 0 ' + contentW + ' ' + H, 'aria-hidden': 'true', focusable: 'false' });
+    svg.appendChild(svgEl('rect', { 'class': 'g-band', x: 0, y: Y(BG_GOAL[1]), width: contentW, height: Y(BG_GOAL[0]) - Y(BG_GOAL[1]) }));
+    for (var v = 0; v <= yMax; v += yStep) {
+      svg.appendChild(svgEl('line', { 'class': v === 0 ? 'g-base' : 'g-grid', x1: 0, x2: contentW, y1: Y(v), y2: Y(v) }));
+      ax.appendChild(svgEl('text', { 'class': 'g-tick', x: AXIS_W - 8, y: Y(v) + 4, 'text-anchor': 'end' }, String(v)));
+    }
+    var step = 1; [1, 2, 3, 4, 5, 7, 14].some(function (s) { step = s; return s * pxDay >= 44; });
+    for (var i = 0, ds = startDs; i < nDays; i++, ds = addDays(ds, 1)) {
+      var gx = X(parseYmd(ds).getTime()), fromEnd = nDays - 1 - i;
+      if (i > 0 && (pxDay >= 20 || fromEnd % step === step - 1)) svg.appendChild(svgEl('line', { 'class': 'g-grid', x1: gx, x2: gx, y1: m.t, y2: m.t + ph }));
+      if (fromEnd % step !== 0) continue;
+      var d = parseYmd(ds), txt = pxDay >= 60 ? d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }) : (pxDay * step >= 52 ? d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : d.toLocaleDateString(undefined, { month: 'numeric', day: 'numeric' }));
+      svg.appendChild(svgEl('text', { 'class': 'g-tick' + (ds === t ? ' g-today' : ''), x: gx + pxDay / 2, y: m.t + ph + 19, 'text-anchor': 'middle' }, txt));
+    }
+    var cross = svgEl('line', { 'class': 'g-cross', x1: 0, x2: 0, y1: m.t, y2: m.t + ph, visibility: 'hidden' });
+    svg.appendChild(cross);
+    if (all.length > 1) svg.appendChild(svgEl('path', { 'class': 'g-line', d: all.map(function (r, j) { return (j ? 'L' : 'M') + X(r.t).toFixed(1) + ' ' + Y(r.v).toFixed(1); }).join(' ') }));
+    var dotR = pxDay < 20 ? 3 : 4.5;
+    var dots = all.map(function (r) { var c = svgEl('circle', { 'class': 'g-dot', cx: X(r.t).toFixed(1), cy: Y(r.v).toFixed(1), r: dotR }); svg.appendChild(c); return c; });
+    /* number labels: newest first, then the highest and lowest, then every other reading that has room */
+    if (all.length) {
+      var boxes = [], n = all.length, order = [n - 1], hi = 0, lo = 0;
+      all.forEach(function (r, j) { if (r.v > all[hi].v) hi = j; if (r.v < all[lo].v) lo = j; });
+      order.push(hi, lo); for (var j = n - 2; j >= 0; j--) order.push(j);
+      var done = {};
+      order.forEach(function (j, rank) {
+        if (done[j]) return; done[j] = 1;
+        var r = all[j], lx = X(r.t), ly = Y(r.v), s = String(r.v), strong = j === n - 1, w = s.length * (strong ? 8.4 : 7.4) + 6;
+        var valley = j > 0 && j < n - 1 && all[j - 1].v > r.v && all[j + 1].v > r.v;
+        var below = (valley && m.t + ph - ly > 30) || ly - m.t < 18;
+        var up = { x: lx, y: ly - 10, a: 'middle' }, down = { x: lx, y: ly + 20, a: 'middle' };
+        /* the newest, highest and lowest readings always get a number, so they may also sit beside the point */
+        var side = { x: lx + 9, y: ly + 4, a: 'start' }, other = below ? up : down, spots = [below ? down : up];
+        if (rank < 3) { if (strong) spots.push(side, other); else spots.push(other, side); spots.push({ x: lx - 9, y: ly + 4, a: 'end' }); }
+        spots.some(function (p) {
+          var bx = p.a === 'middle' ? p.x - w / 2 : (p.a === 'start' ? p.x : p.x - w), box = [bx, p.y - 12, bx + w, p.y + 3];
+          if (box[0] < 0 || box[2] > contentW || box[1] < 2 || box[3] > m.t + ph - 2) { if (p.a !== 'middle' || box[1] < 2 || box[3] > m.t + ph - 2) return false; }
+          if (boxes.some(function (q) { return box[0] < q[2] && box[2] > q[0] && box[1] < q[3] && box[3] > q[1]; })) return false;
+          /* keep clear of other points */
+          if (all.some(function (o, k) { if (k === j) return false; var ox = X(o.t), oy = Y(o.v); return ox > box[0] - 4 && ox < box[2] + 4 && oy > box[1] - 4 && oy < box[3] + 4; })) return false;
+          boxes.push(box);
+          var anchor = p.a, tx = p.x;
+          if (p.a === 'middle' && box[0] < 0) { anchor = 'start'; tx = 2; } else if (p.a === 'middle' && box[2] > contentW) { anchor = 'end'; tx = contentW - 2; }
+          svg.appendChild(svgEl('text', { 'class': 'g-label' + (strong ? ' strong' : ''), x: tx.toFixed(1), y: p.y.toFixed(1), 'text-anchor': anchor }, s));
+          return true;
+        });
+      });
+    }
+    axis.textContent = ''; axis.appendChild(ax);
+    scroller.textContent = ''; scroller.appendChild(svg);
+    var empty = $('#bg-empty'); empty.hidden = all.length > 0;
+    if (!all.length) empty.textContent = state.loaded ? 'No blood glucose readings yet. Open "Blood glucose reading" below to add the first one.' : 'Loading saved entries';
+    graph.geo = { W: W, H: H, viewW: viewW, contentW: contentW, pxDay: pxDay, plotW: plotW, x0: x0, x1: x1, X: X, Y: Y, cross: cross, dots: dots };
+    var newMax = contentW - viewW;
+    scroller.scrollLeft = (first || graph.stick || dist < 6) ? newMax : Math.max(0, newMax - dist * (pxDay / oldPx));
+    graph.stick = false;
+    if (keep) all.forEach(function (r, j) { if (r.key === keep) selectPoint(j); });
+    renderWindow();
+  }
+  /* The line under the graph describes the days now in view. */
+  function renderWindow() {
+    var g = graph.geo, el = $('#bg-stats'); if (!g) return;
+    var sc = $('#bg-scroll'), span = g.x1 - g.x0, tl = g.x0 + sc.scrollLeft / g.plotW * span, tr = g.x0 + (sc.scrollLeft + g.viewW) / g.plotW * span;
+    var fromDs = ymd(new Date(tl + 43200000 * (g.pxDay < 30 ? 0 : 0.5))), toDs = ymd(new Date(Math.min(tr, g.x1 - 1)));
+    if (fromDs > toDs) fromDs = toDs;
+    $('#bg-earlier').disabled = sc.scrollLeft <= 1; $('#bg-newest').disabled = sc.scrollLeft >= sc.scrollWidth - sc.clientWidth - 1;
+    $('#bg-pager').hidden = sc.scrollWidth - sc.clientWidth <= 1;
+    var pts = graph.pts.filter(function (r) { return r.t >= tl - 1 && r.t <= tr; });
+    var range = fromDs === toDs ? fmtShortDay(fromDs) : fmtShortDay(fromDs) + ' to ' + fmtShortDay(toDs);
+    if (!graph.pts.length) { el.textContent = ''; return; }
+    if (!pts.length) { el.textContent = range + ': no readings.'; return; }
+    var sum = 0, lo = pts[0].v, hi = pts[0].v; pts.forEach(function (r) { sum += r.v; if (r.v < lo) lo = r.v; if (r.v > hi) hi = r.v; });
+    el.textContent = range + ': ' + pts.length + (pts.length === 1 ? ' reading' : ' readings') + ', average ' + Math.round(sum / pts.length) + ', lowest ' + lo + ', highest ' + hi + '.';
+  }
+  function placeTip() {
+    var g = graph.geo, tip = $('#bg-tip'), r = graph.pts[graph.sel]; if (!g || !r) { tip.hidden = true; return; }
+    var sc = $('#bg-scroll'), px = g.X(r.t) - sc.scrollLeft, py = g.Y(r.v);
+    if (px < -2 || px > g.viewW + 2) { tip.hidden = true; return; }
+    tip.hidden = false;
+    var tw = tip.offsetWidth, th = tip.offsetHeight;
+    var left = Math.min(Math.max(AXIS_W + px - tw / 2, 2), g.W - tw - 2), top = py - th - 30; if (top < 0) top = py + 16;
+    tip.style.left = left + 'px'; tip.style.top = top + 'px';
+  }
+  function selectPoint(i) {
+    var g = graph.geo, tip = $('#bg-tip'); if (!g) return;
+    g.dots.forEach(function (d, j) { d.classList.toggle('sel', j === i); });
+    graph.sel = i;
+    if (i < 0 || !graph.pts[i]) { tip.hidden = true; g.cross.setAttribute('visibility', 'hidden'); return; }
+    var r = graph.pts[i], px = g.X(r.t);
+    g.cross.setAttribute('x1', px); g.cross.setAttribute('x2', px); g.cross.setAttribute('visibility', 'visible');
+    tip.textContent = '';
+    var strong = document.createElement('strong'); strong.textContent = r.v + ' mg/dL';
+    var when = document.createElement('span'); when.textContent = fmtShortDay(r.date) + (r.time ? ', ' + fmtTime(r.time) : ', no time logged');
+    tip.appendChild(strong); tip.appendChild(when);
+    placeTip();
+  }
+  function nearestPoint(clientX) {
+    var sc = $('#bg-scroll'), px = clientX - sc.getBoundingClientRect().left + sc.scrollLeft, best = -1, bd = Infinity;
+    graph.pts.forEach(function (r, i) { var d = Math.abs(graph.geo.X(r.t) - px); if (d < bd) { bd = d; best = i; } });
+    return best;
+  }
+  function showPoint(i) {
+    var g = graph.geo, sc = $('#bg-scroll'), px = g.X(graph.pts[i].t);
+    if (px < sc.scrollLeft + 12 || px > sc.scrollLeft + g.viewW - 12) sc.scrollLeft = Math.max(0, px - g.viewW / 2);
+    selectPoint(i);
+  }
+  (function () {
+    var host = $('#bg-chart'), sc = $('#bg-scroll'), drag = null, moved = false, raf = 0;
+    sc.addEventListener('scroll', function () { if (raf) return; raf = requestAnimationFrame(function () { raf = 0; placeTip(); renderWindow(); }); });
+    /* touch: swipe scrolls, a tap picks the nearest reading. mouse: hover picks, drag scrolls. */
+    sc.addEventListener('click', function (e) {
+      if (moved) { moved = false; return; }
+      if (!graph.pts.length) return; var i = nearestPoint(e.clientX); selectPoint(i === graph.sel && e.detail && window.matchMedia('(hover: none)').matches ? -1 : i);
+    });
+    sc.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse' && e.button === 0) { drag = { x: e.clientX, left: sc.scrollLeft }; moved = false; } });
+    window.addEventListener('pointerup', function () { if (drag) { drag = null; sc.classList.remove('dragging'); } });
+    sc.addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'mouse') return;
+      if (drag && e.buttons === 1) { var dx = e.clientX - drag.x; if (Math.abs(dx) > 3) { moved = true; sc.classList.add('dragging'); sc.scrollLeft = drag.left - dx; } return; }
+      if (graph.pts.length) { var i = nearestPoint(e.clientX); if (i !== graph.sel) selectPoint(i); }
+    });
+    sc.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse' && !drag) selectPoint(-1); });
+    host.addEventListener('keydown', function (e) {
+      var n = graph.pts.length; if (!n) return;
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); var i = graph.sel < 0 ? n - 1 : graph.sel + (e.key === 'ArrowLeft' ? -1 : 1); showPoint(Math.min(n - 1, Math.max(0, i))); }
+      else if (e.key === 'Escape') selectPoint(-1);
+    });
+    host.addEventListener('blur', function () { selectPoint(-1); });
+    var smooth = function (left) { if (sc.scrollTo) sc.scrollTo({ left: left, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); else sc.scrollLeft = left; };
+    $('#bg-earlier').addEventListener('click', function () { smooth(Math.max(0, sc.scrollLeft - sc.clientWidth * 0.85)); });
+    $('#bg-newest').addEventListener('click', function () { smooth(sc.scrollWidth); });
+    if (window.ResizeObserver) new ResizeObserver(function () { if (state.open) renderGraph(); }).observe(host);
+    else window.addEventListener('resize', function () { if (state.open) renderGraph(); });
+  })();
+
+  /* ---------- export: readings as a spreadsheet file ---------- */
+  function exportMsg(text) { var el = $('#graph-export-msg'); el.textContent = text; clearTimeout(el._t); el._t = setTimeout(function () { el.textContent = ''; }, 8000); }
+  $('#csv-btn').addEventListener('click', function () {
+    var pts = bgPoints(); if (!pts.length) { exportMsg('There are no readings to export yet.'); return; }
+    var lines = ['Date,Time,Blood glucose (mg/dL)'];
+    pts.forEach(function (r) { lines.push(r.date + ',' + (r.time || '') + ',' + r.v); });
+    download(fileStem() + 'blood-glucose-' + todayStr() + '.csv', 'text/csv;charset=utf-8', lines.join('\r\n') + '\r\n');
+    exportMsg(pts.length + (pts.length === 1 ? ' reading' : ' readings') + ' saved to your downloads. The file opens in Excel.');
   });
 
-  $('#plan-edit').addEventListener('click', function () {
-    $('#plan-pet').value = state.plan.petName; $('#plan-insulin').value = state.plan.insulin;
-    $('#plan-dose').value = planDose() == null ? '' : planDose(); $('#plan-shots').value = state.plan.shots === 2 ? '2' : '1';
-    $('#plan-vet').value = state.plan.vetName; $('#plan-phone').value = state.plan.vetPhone;
-    $('#plan-form').hidden = false; $('#plan-edit').hidden = true; $('#plan-dose').focus();
+  /* ---------- export: the past 7 days as a one-page PDF ----------
+     A small PDF writer: built-in Helvetica, lines, filled shapes and text. Coordinates are in points from the top left. */
+  var HELV = [278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 278, 278, 584, 584, 584, 556, 1015,
+    667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 278, 278, 278, 469, 556, 333,
+    556, 556, 500, 556, 556, 278, 556, 556, 222, 222, 500, 222, 833, 556, 556, 556, 556, 333, 500, 278, 556, 500, 722, 500, 500, 500, 334, 260, 334, 584];
+  function pdfClean(s) {
+    return String(s).replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/[\u2013\u2014]/g, '-').replace(/[\u202f\u00a0\u2009]/g, ' ')
+      .replace(/[^\x20-\x7e\xa1-\xff]/g, '?');
+  }
+  function pdfWidth(s, size) { var w = 0; for (var i = 0; i < s.length; i++) { var c = s.charCodeAt(i); w += (c >= 32 && c <= 126) ? HELV[c - 32] : 556; } return w / 1000 * size; }
+  function Pdf(w, h) { this.w = w; this.h = h; this.pages = []; this.ops = null; }
+  var n2 = function (n) { return String(Math.round(n * 100) / 100); };
+  Pdf.prototype.page = function () { this.ops = []; this.pages.push(this.ops); return this; };
+  Pdf.prototype.fill = function (c) { this.ops.push(c.map(n2).join(' ') + ' rg'); return this; };
+  Pdf.prototype.stroke = function (c, lw) { this.ops.push(c.map(n2).join(' ') + ' RG ' + n2(lw || 1) + ' w'); return this; };
+  Pdf.prototype.rect = function (x, y, w, h) { this.ops.push(n2(x) + ' ' + n2(this.h - y - h) + ' ' + n2(w) + ' ' + n2(h) + ' re f'); return this; };
+  Pdf.prototype.line = function (pts) { var H = this.h; this.ops.push('1 J 1 j ' + pts.map(function (p, i) { return n2(p[0]) + ' ' + n2(H - p[1]) + (i ? ' l' : ' m'); }).join(' ') + ' S'); return this; };
+  Pdf.prototype.circle = function (cx, cy, r, both) {
+    var k = 0.5523 * r, y = this.h - cy, P = function (a, b) { return n2(a) + ' ' + n2(b); };
+    this.ops.push(P(cx + r, y) + ' m ' + P(cx + r, y + k) + ' ' + P(cx + k, y + r) + ' ' + P(cx, y + r) + ' c ' + P(cx - k, y + r) + ' ' + P(cx - r, y + k) + ' ' + P(cx - r, y) + ' c ' +
+      P(cx - r, y - k) + ' ' + P(cx - k, y - r) + ' ' + P(cx, y - r) + ' c ' + P(cx + k, y - r) + ' ' + P(cx + r, y - k) + ' ' + P(cx + r, y) + ' c ' + (both ? 'b' : 'f'));
+    return this;
+  };
+  Pdf.prototype.text = function (x, y, s, size, o) {
+    o = o || {}; s = pdfClean(s);
+    var w = pdfWidth(s, size); if (o.align === 'right') x -= w; else if (o.align === 'center') x -= w / 2;
+    this.ops.push('BT /' + (o.bold ? 'F2' : 'F1') + ' ' + n2(size) + ' Tf ' + n2(x) + ' ' + n2(this.h - y) + ' Td (' + s.replace(/([\\()])/g, '\\$1') + ') Tj ET');
+    return this;
+  };
+  Pdf.prototype.build = function (title) {
+    var objs = ['<< /Type /Catalog /Pages 2 0 R >>', '', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'], kids = [], self = this;
+    this.pages.forEach(function (ops) {
+      var body = ops.join('\n');
+      kids.push((objs.length + 1) + ' 0 R');
+      objs.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + self.w + ' ' + self.h + '] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ' + (objs.length + 2) + ' 0 R >>');
+      objs.push('<< /Length ' + body.length + ' >>\nstream\n' + body + '\nendstream');
+    });
+    objs[1] = '<< /Type /Pages /Kids [' + kids.join(' ') + '] /Count ' + kids.length + ' >>';
+    objs.push('<< /Title (' + pdfClean(title).replace(/([\\()])/g, '\\$1') + ') /Producer (Diabetes Log) >>');
+    var out = '%PDF-1.4\n%\xe2\xe3\xcf\xd3\n', offs = [];
+    objs.forEach(function (o, i) { offs.push(out.length); out += (i + 1) + ' 0 obj\n' + o + '\nendobj\n'; });
+    var xref = out.length;
+    out += 'xref\n0 ' + (objs.length + 1) + '\n0000000000 65535 f \n' + offs.map(function (o) { return String(o).padStart(10, '0') + ' 00000 n \n'; }).join('');
+    out += 'trailer\n<< /Size ' + (objs.length + 1) + ' /Root 1 0 R /Info ' + objs.length + ' 0 R >>\nstartxref\n' + xref + '\n%%EOF\n';
+    var bytes = new Uint8Array(out.length); for (var i = 0; i < out.length; i++) bytes[i] = out.charCodeAt(i) & 255;
+    return bytes;
+  };
+  function weekReport() {
+    var t = todayStr(), startDs = addDays(t, -6), endDs = addDays(t, 1), x0 = parseYmd(startDs).getTime(), x1 = parseYmd(endDs).getTime();
+    var pts = bgPoints().filter(function (r) { return r.t >= x0 && r.t < x1; });
+    var INK = [0.08, 0.16, 0.16], MUTED = [0.33, 0.4, 0.4], GRID = [0.83, 0.86, 0.86], TEAL = [0.05, 0.42, 0.43], BAND = [0.87, 0.94, 0.93], WHITE = [1, 1, 1];
+    var pdf = new Pdf(792, 612).page(), name = state.plan.petName;
+    var title = (name ? name + ': blood glucose' : 'Blood glucose') + ', past 7 days';
+    pdf.fill(INK).text(40, 56, title, 20, { bold: true });
+    pdf.fill(MUTED).text(40, 74, fmtLongDay(startDs) + ' to ' + fmtLongDay(t), 11);
+    if (pts.length) {
+      var sum = 0, lo = pts[0].v, hi = pts[0].v; pts.forEach(function (r) { sum += r.v; if (r.v < lo) lo = r.v; if (r.v > hi) hi = r.v; });
+      pdf.text(752, 74, pts.length + (pts.length === 1 ? ' reading' : ' readings') + ', average ' + Math.round(sum / pts.length) + ', lowest ' + lo + ', highest ' + hi + ' mg/dL', 11, { align: 'right' });
+    }
+    var L = 76, R = 752, T = 100, B = 372, maxV = 300; pts.forEach(function (r) { if (r.v > maxV) maxV = r.v; });
+    var yMax = Math.ceil(maxV * 1.1 / 50) * 50, yStep = yMax > 600 ? 200 : 100;
+    var X = function (ms) { return L + (ms - x0) / (x1 - x0) * (R - L); }, Y = function (v) { return B - v / yMax * (B - T); };
+    pdf.fill(BAND).rect(L, Y(BG_GOAL[1]), R - L, Y(BG_GOAL[0]) - Y(BG_GOAL[1]));
+    pdf.fill(MUTED).text(L - 8, T - 10, 'mg/dL', 8, { align: 'right' });
+    for (var v = 0; v <= yMax; v += yStep) {
+      pdf.stroke(v === 0 ? MUTED : GRID, 0.6).line([[L, Y(v)], [R, Y(v)]]);
+      pdf.fill(MUTED).text(L - 8, Y(v) + 3, String(v), 9, { align: 'right' });
+    }
+    for (var i = 0; i < 7; i++) {
+      var ds = addDays(startDs, i), gx = X(parseYmd(ds).getTime()), nx = X(parseYmd(addDays(ds, 1)).getTime());
+      if (i > 0) pdf.stroke(GRID, 0.6).line([[gx, T], [gx, B]]);
+      pdf.fill(ds === t ? INK : MUTED).text((gx + nx) / 2, B + 15, fmtShortDay(ds), 9, { align: 'center', bold: false });
+    }
+    pdf.fill(MUTED).text(R - 5, Y(BG_GOAL[1]) + 11, 'Usual goal: ' + BG_GOAL[0] + ' to ' + BG_GOAL[1] + ' mg/dL', 8, { align: 'right' });
+    if (!pts.length) pdf.fill(MUTED).text((L + R) / 2, (T + B) / 2, 'No readings in the past 7 days.', 12, { align: 'center' });
+    if (pts.length > 1) pdf.stroke(TEAL, 1.6).line(pts.map(function (r) { return [X(r.t), Y(r.v)]; }));
+    pdf.stroke(WHITE, 1).fill(TEAL); pts.forEach(function (r) { pdf.circle(X(r.t), Y(r.v), 3.2, true); });
+    var boxes = []; pdf.fill(INK);
+    pts.forEach(function (r, j) {
+      var s = String(r.v), w = pdfWidth(s, 8) + 4, lx = X(r.t), ly = Y(r.v);
+      var valley = j > 0 && j < pts.length - 1 && pts[j - 1].v > r.v && pts[j + 1].v > r.v;
+      var tries = (valley || ly - T < 14) ? [ly + 13, ly - 6] : [ly - 6, ly + 13];
+      for (var k = 0; k < tries.length; k++) {
+        var box = [lx - w / 2, tries[k] - 8, lx + w / 2, tries[k] + 2];
+        if (boxes.some(function (q) { return box[0] < q[2] && box[2] > q[0] && box[1] < q[3] && box[3] > q[1]; })) continue;
+        boxes.push(box); pdf.text(lx, tries[k], s, 8, { align: 'center' }); break;
+      }
+    });
+    /* every reading, oldest first, in columns under the graph; extra pages if there are many */
+    var y = 408, perCol, colW = 178, top = y + 16, idx = 0;
+    pdf.fill(INK).text(40, y, 'Readings', 12, { bold: true });
+    var footer = function () { pdf.fill(MUTED).text(40, 590, 'Made by the diabetes log on ' + fmtLongDay(t) + ', ' + fmtTime(nowHM()) + '. Readings are typed in by hand from the meter.', 8); };
+    perCol = Math.floor((574 - top) / 13) + 1;
+    while (idx < pts.length) {
+      for (var c = 0; c < 4 && idx < pts.length; c++) for (var row = 0; row < perCol && idx < pts.length; row++, idx++) {
+        var r = pts[idx], cx = 40 + c * colW, cy = top + row * 13;
+        pdf.fill(MUTED).text(cx, cy, fmtShortDay(r.date), 9).text(cx + 70, cy, r.time ? fmtTime(r.time) : 'no time', 9);
+        pdf.fill(INK).text(cx + 150, cy, String(r.v), 9, { align: 'right', bold: true });
+      }
+      footer();
+      if (idx < pts.length) { pdf.page(); pdf.fill(INK).text(40, 56, 'Readings, continued', 12, { bold: true }); top = 76; perCol = Math.floor((574 - top) / 13) + 1; }
+    }
+    if (!pts.length) footer();
+    return { bytes: pdf.build(title), count: pts.length };
+  }
+  $('#pdf-btn').addEventListener('click', function () {
+    var rep = weekReport();
+    download(fileStem() + 'blood-glucose-7-days-' + todayStr() + '.pdf', 'application/pdf', rep.bytes);
+    exportMsg(rep.count ? 'PDF of the past 7 days saved to your downloads.' : 'PDF saved, but there are no readings in the past 7 days.');
   });
-  $('#plan-cancel').addEventListener('click', function () { $('#plan-form').hidden = true; $('#plan-edit').hidden = false; });
+
+  /* ---------- pet details, weigh-ins ---------- */
+  var planTouched = false;
+  $('#plan-form').addEventListener('input', function () { planTouched = true; });
   $('#plan-form').addEventListener('submit', function (e) {
     e.preventDefault(); if (!state.loaded || state.denied) return;
-    var dv = $('#plan-dose').value;
-    var next = normPlan({ petName: $('#plan-pet').value.trim(), insulin: $('#plan-insulin').value.trim(), dose: dv === '' ? null : Number(dv), shots: Number($('#plan-shots').value), vetName: $('#plan-vet').value.trim(), vetPhone: $('#plan-phone').value.trim() });
-    next.updatedAt = new Date().toISOString();
-    $('#plan-form').hidden = true; $('#plan-edit').hidden = false;
+    var next = normPlan({ petName: $('#plan-pet').value.trim(), insulin: $('#plan-insulin').value.trim(), dose: state.plan.dose, shots: state.plan.shots, vetName: $('#plan-vet').value.trim(), vetPhone: $('#plan-phone').value.trim() });
+    next.updatedAt = new Date().toISOString(); planTouched = false;
     queue('plan', next); rebuild(); pump();
+    var m = $('#plan-msg'); m.textContent = 'Saved.'; setTimeout(function () { m.textContent = ''; }, 4000);
   });
   $('#weight-form').addEventListener('submit', function (e) {
     e.preventDefault(); if (!state.loaded || state.denied) return;
@@ -997,15 +1443,24 @@ textarea.code { word-break: break-all; }
     $('#w-lb').value = '';
     queue('weights/' + ds, { date: ds, lb: Math.round(lb * 10) / 10, updatedAt: new Date().toISOString() }); rebuild(); pump();
   });
+  window.addEventListener('online', function () { if (state.open && !state.denied) { pump(); poll(); } });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState !== 'hidden' && state.open && !state.denied) { pump(); poll(); } });
 
   /* ---------- backup, import, lock ---------- */
+  function download(name, type, data) {
+    var url = URL.createObjectURL(new Blob([data], { type: type }));
+    var a = document.createElement('a'); a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+  }
+  function fileStem() { var n = state.plan.petName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); return (n ? n + '-' : ''); }
   $('#export-btn').addEventListener('click', function () {
-    flushDraft();
     var days = {}; Object.keys(state.days).sort().forEach(function (k) { days[k] = state.days[k]; });
-    var data = { format: 'diabetes-log-backup', version: 1, exportedAt: new Date().toISOString(), plan: state.plan, days: days, weights: state.weights };
-    var url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
-    var a = document.createElement('a'); a.href = url; a.download = 'diabetes-log-backup-' + todayStr() + '.json';
-    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+    var evs = {}; Object.keys(state.stored).sort().forEach(function (k) { evs[k] = state.stored[k]; });
+    /* "log" repeats every entry in time order in plain words, for reading and reports. Import uses days, entries, weights and plan. */
+    var KNAME = { bg: 'blood glucose', meal: 'meal', ins: 'insulin', strip: 'urine strip', note: 'note', signs: 'symptoms' };
+    var logList = state.events.slice().reverse().map(function (ev) { return { date: ev.date, time: ev.time || '', kind: KNAME[ev.k], entry: describe(ev) }; });
+    var data = { format: 'diabetes-log-backup', version: 2, exportedAt: new Date().toISOString(), plan: state.plan, entries: evs, days: days, weights: state.weights, log: logList };
+    download('diabetes-log-backup-' + todayStr() + '.json', 'application/json', JSON.stringify(data, null, 2));
     $('#export-msg').textContent = 'Saved to your downloads. Keep it somewhere private.';
   });
   var pendingImport = null;
@@ -1016,14 +1471,18 @@ textarea.code { word-break: break-all; }
     reader.onerror = function () { resetImport("That file couldn't be read."); };
     reader.onload = function () {
       var data; try { data = JSON.parse(String(reader.result)); } catch (err) { resetImport("That file isn't a log backup."); return; }
-      if (!isObj(data) || (!isObj(data.days) && !isObj(data.weights) && !isObj(data.plan))) { resetImport("That file isn't a log backup."); return; }
-      var days = {}, weights = {};
+      if (!isObj(data) || (!isObj(data.days) && !isObj(data.entries) && !isObj(data.weights) && !isObj(data.plan))) { resetImport("That file isn't a log backup."); return; }
+      var days = {}, weights = {}, evs = {}, ne = 0;
       if (isObj(data.days)) Object.keys(data.days).forEach(function (k) { if (isDate(k) && isObj(data.days[k])) days[k] = data.days[k]; });
+      if (isObj(data.entries)) Object.keys(data.entries).forEach(function (k) {
+        if (!isDate(k) || !isObj(data.entries[k])) return;
+        Object.keys(data.entries[k]).forEach(function (id) { var v = data.entries[k][id]; if (/^[a-z0-9]{4,16}$/.test(id) && isObj(v) && KINDS[v.k]) { (evs[k] || (evs[k] = {}))[id] = v; ne++; } });
+      });
       if (isObj(data.weights)) Object.keys(data.weights).forEach(function (k) { if (isDate(k) && isObj(data.weights[k]) && isFinite(Number(data.weights[k].lb))) weights[k] = data.weights[k]; });
       var nd = Object.keys(days).length, nw = Object.keys(weights).length, hasPlan = isObj(data.plan);
-      if (!nd && !nw && !hasPlan) { resetImport('That file has no entries in it.'); return; }
-      pendingImport = { days: days, weights: weights, plan: hasPlan ? data.plan : null };
-      var bits = []; if (nd) bits.push(nd + (nd === 1 ? ' day' : ' days')); if (nw) bits.push(nw + (nw === 1 ? ' weigh-in' : ' weigh-ins')); if (hasPlan) bits.push('the insulin plan');
+      if (!nd && !ne && !nw && !hasPlan) { resetImport('That file has no entries in it.'); return; }
+      pendingImport = { days: days, entries: evs, weights: weights, plan: hasPlan ? data.plan : null };
+      var bits = []; if (ne) bits.push(ne + (ne === 1 ? ' entry' : ' entries')); if (nd) bits.push(nd + (nd === 1 ? ' day' : ' days') + ' from the earlier version'); if (nw) bits.push(nw + (nw === 1 ? ' weigh-in' : ' weigh-ins')); if (hasPlan) bits.push('the pet details');
       $('#import-summary').textContent = 'Found ' + bits.join(', ') + '.'; $('#import-confirm').hidden = false; $('#import-msg').textContent = '';
     };
     reader.readAsText(f);
@@ -1035,18 +1494,22 @@ textarea.code { word-break: break-all; }
     Object.keys(imp.days).forEach(function (k) {
       var d = blankDay(), src = imp.days[k];
       PARTS.forEach(function (part) { setPart(d, part, clone(getPart(src, part))); });
-      PARTS.forEach(function (part) { queue('days/' + k + '/' + part, getPart(d, part)); if (k === state.date) state.dirty[part] = false; });
+      PARTS.forEach(function (part) {
+        var v = getPart(d, part), empty = part === 'day' ? (!v.accident && !v.vomiting && !v.lowSugar && !v.notes) : !Object.keys(v).length;
+        if (!empty || state.cache['days/' + k + '/' + part]) queue('days/' + k + '/' + part, empty ? null : v);
+      });
     });
+    Object.keys(imp.entries).forEach(function (k) { Object.keys(imp.entries[k]).forEach(function (id) { queue('days/' + k + '/e-' + id, clone(imp.entries[k][id])); }); });
     Object.keys(imp.weights).forEach(function (k) { queue('weights/' + k, { date: k, lb: Math.round(Number(imp.weights[k].lb) * 10) / 10, updatedAt: new Date().toISOString() }); });
     if (imp.plan) { var p = normPlan(imp.plan); p.updatedAt = new Date().toISOString(); queue('plan', p); }
     resetImport('Imported. The entries are being saved now.');
-    rebuild(); pump();
+    graph.stick = true; rebuild(); pump();
   });
-  $('#lock-device').addEventListener('click', function () { flushDraft(); forget(); stopPoll(); setTimeout(function () { location.reload(); }, 400); });
-
+  $('#lock-device').addEventListener('click', function () { forget(); stopPoll(); setTimeout(function () { location.reload(); }, 400); });
   $('#config-copy2').addEventListener('click', function () { copyFrom($('#config-again'), this); });
 
   /* ---------- start ---------- */
+  buildRange();
   $('#w-date').value = todayStr();
   $('#setup-repo').value = CFG_REPO;
   var saved = remembered();
