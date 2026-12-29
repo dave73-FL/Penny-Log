@@ -850,10 +850,19 @@ details.sec[open] > summary { margin-bottom: 14px; }
 
   /* ---------- adding and removing entries ---------- */
   function newId() { var a = crypto.getRandomValues(new Uint8Array(6)), s = ''; for (var i = 0; i < a.length; i++) s += (a[i] % 36).toString(36); return s + Date.now().toString(36).slice(-4); }
+  /* Shots logged on this device, so the "already logged" warning is only raised for a shot that came from somewhere else. */
+  var MINE_KEY = 'diabetesLog.mine', mine = {};
+  try { var savedMine = JSON.parse(localStorage.getItem(MINE_KEY) || '{}'); if (isObj(savedMine)) Object.keys(savedMine).forEach(function (p) { if (Date.now() - Number(savedMine[p]) < 86400000) mine[p] = Number(savedMine[p]); }); } catch (e) {}
+  function rememberMine(path) {
+    Object.keys(mine).forEach(function (p) { if (Date.now() - mine[p] >= 86400000) delete mine[p]; });
+    mine[path] = Date.now(); try { localStorage.setItem(MINE_KEY, JSON.stringify(mine)); } catch (e) {}
+  }
   function addEntry(k, when, data) {
     var v = { k: k, t: when.time, at: new Date().toISOString() };
     Object.keys(data).forEach(function (f) { v[f] = data[f]; });
-    queue('days/' + when.date + '/e-' + newId(), v);
+    var path = 'days/' + when.date + '/e-' + newId();
+    queue(path, v);
+    if (k === 'ins') rememberMine(path);
     if (k === 'bg') graph.stick = true;
     rebuild(); pump();
   }
@@ -1039,8 +1048,10 @@ details.sec[open] > summary { margin-bottom: 14px; }
     /* the units box starts with the dose given last time */
     var units = $('#ins-units');
     if (!insTouched && units !== document.activeElement) { var lastU = ins.filter(function (e) { return has(e.d.units); })[0]; units.value = lastU ? String(Number(lastU.d.units)) : (state.plan.dose != null ? String(state.plan.dose) : ''); }
+    /* warn when the newest shot of the last 6 hours was logged somewhere else, never about one logged on this device */
     var warn = $('#ins-warn'), recent = ins.filter(function (e) { return e.time && Date.now() - e.ts >= 0 && Date.now() - e.ts < 6 * 3600000; })[0];
-    warn.hidden = !recent; if (recent) warn.textContent = 'A shot was already logged ' + fmtWhen(recent, true) + (has(recent.d.units) ? ' (' + Number(recent.d.units) + ' units)' : '') + '. Check with whoever gave it before giving another.';
+    if (recent && mine[recent.key]) recent = null;
+    warn.hidden = !recent; if (recent) warn.textContent = 'Heads up: a shot' + (has(recent.d.units) ? ' of ' + Number(recent.d.units) + (Number(recent.d.units) === 1 ? ' unit' : ' units') : '') + ' was logged ' + fmtWhen(recent, true) + ' from another phone or computer. If that was not you, check with whoever gave it before giving another.';
   }
   function renderTitle() {
     var title = (state.plan.petName ? state.plan.petName + "'s " : '') + 'Diabetes Log';
